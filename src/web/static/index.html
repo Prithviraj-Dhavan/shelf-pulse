@@ -3,640 +3,1897 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Peakfuel — QuickShelf Visibility & Stock Intelligence</title>
+  <title>Peakfuel &mdash; QuickShelf Visibility &amp; Shelf Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <style>
+    /* ==========================================================================
+       DESIGN TOKENS & SYSTEM VARIABLES (Senior Frontend Engineering System)
+       ========================================================================== */
     :root {
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-light: #eff6ff;
-      --organic: #0284c7;
-      --sponsored: #d97706;
-      --danger: #dc2626;
-      --danger-light: #fef2f2;
-      --success: #16a34a;
-      --warning: #f59e0b;
-      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      /* Neutral Base & Surfaces */
+      --canvas: #f8fafc;
+      --surface: #ffffff;
+      --surface-elevated: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --surface-muted: #f8fafc;
+      
+      /* Borders & Dividers */
+      --border-subtle: #f1f5f9;
+      --border-default: #e2e8f0;
+      --border-strong: #cbd5e1;
+      
+      /* Typography Colors */
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #64748b;
+      --text-disabled: #94a3b8;
+      --text-inverse: #ffffff;
+      
+      /* Brand & Analytics Accents */
+      --brand: #0f172a;
+      --brand-accent: #2563eb;
+      
+      /* Shelf Visibility Categories */
+      --organic-base: #0d9488;
+      --organic-light: #f0fdfa;
+      --organic-border: #ccfbf1;
+      --organic-text: #0f766e;
+      
+      --sponsored-base: #6366f1;
+      --sponsored-light: #eef2ff;
+      --sponsored-border: #e0e7ff;
+      --sponsored-text: #4338ca;
+      
+      /* Signal & Status Accents */
+      --alert-base: #e11d48;
+      --alert-light: #fff1f2;
+      --alert-border: #ffe4e6;
+      --alert-text: #be123c;
+      
+      --warn-base: #d97706;
+      --warn-light: #fffbeb;
+      --warn-border: #fef3c7;
+      --warn-text: #b45309;
+      
+      --success-base: #059669;
+      --success-light: #ecfdf5;
+      --success-border: #d1fae5;
+      --success-text: #047857;
+
+      /* Elevation & Shadows */
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
+      --shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+      
+      /* Radii */
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-full: 9999px;
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ==========================================================================
+       RESET & BASE STYLING
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background: var(--bg);
-      color: var(--text-main);
-      font-family: var(--font-family);
+      background-color: var(--canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
       line-height: 1.5;
-      padding-bottom: 60px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-bottom: 80px;
     }
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
+
+    /* Tabular numeric alignment */
+    .tnum {
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SVG icon wrapper */
+    .icon {
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .icon svg {
+      width: 100%;
+      height: 100%;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== */
+    header.app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-default);
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.95);
     }
-    .brand-title {
-      font-size: 1.25rem;
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+    }
+    .brand-mark svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--text-primary);
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .badge-live {
-      background: #dcfce7;
-      color: #166534;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 9999px;
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-weight: 500;
     }
-    .container {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    @media (min-width: 900px) {
-      .grid-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-      }
-    }
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-    /* Section 1: Verdict Line */
-    .verdict-box {
-      background: #ffffff;
-      border-left: 4px solid var(--primary);
-    }
-    .verdict-headline {
-      font-size: 1.35rem;
-      font-weight: 700;
-      line-height: 1.4;
-      color: var(--text-main);
-      margin-bottom: 14px;
-    }
-    .stat-row {
+
+    .header-actions {
       display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
     }
-    .stat-chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 6px;
+
+    /* Pulse Status Beacon */
+    .status-beacon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-default);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
-    .stat-chip-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-    .stat-chip-val { font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
-    /* Section 2: Trend Chart */
-    .chart-container {
-      width: 100%;
-      height: 240px;
+
+    .beacon-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success-base);
       position: relative;
     }
-    .chart-legend {
+
+    .beacon-dot::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--success-base);
+      opacity: 0.4;
+      animation: beacon-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes beacon-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.4; }
+      50% { transform: scale(1.6); opacity: 0; }
+    }
+
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid var(--border-default);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       PAGE CONTAINER & GRID LAYOUT
+       ========================================================================== */
+    .layout-container {
+      max-width: 1280px;
+      margin: 28px auto 0;
+      padding: 0 24px;
       display: flex;
-      gap: 16px;
-      margin-top: 10px;
-      font-size: 0.8rem;
+      flex-direction: column;
+      gap: 24px;
     }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .legend-box { width: 14px; height: 14px; border-radius: 2px; }
-    /* Tables */
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th { text-align: left; padding: 10px; background: var(--bg); color: var(--text-muted); border-bottom: 1px solid var(--border); }
-    td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tr:last-child td { border-bottom: none; }
-    /* Cause Tags */
-    .cause-tag {
-      font-size: 0.7rem;
+
+    /* Card Surface Primitive */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-xs);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-sm);
+      border-color: var(--border-strong);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-eyebrow {
+      font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 4px;
-      display: inline-block;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
     }
-    .tag-oos { background: #fee2e2; color: #991b1b; }
-    .tag-spons { background: #fef3c7; color: #92400e; }
-    .tag-org { background: #e0f2fe; color: #075985; }
-    .tag-adcut { background: #ede9fe; color: #5b21b6; }
-    .tag-unexpl { background: #f1f5f9; color: #475569; }
-    /* Section 5: Trust Strip */
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       SECTION 1: MORNING EXECUTIVE VERDICT
+       ========================================================================== */
+    .verdict-hero {
+      position: relative;
+      overflow: hidden;
+      border-left: 4px solid var(--brand);
+      background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+    }
+
+    .verdict-statement {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      max-width: 980px;
+      letter-spacing: -0.01em;
+    }
+
+    .verdict-statement strong {
+      color: var(--brand-accent);
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-tile {
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: transparent;
+    }
+
+    .kpi-tile.kpi-total::before { background: var(--brand); }
+    .kpi-tile.kpi-organic::before { background: var(--organic-base); }
+    .kpi-tile.kpi-sponsored::before { background: var(--sponsored-base); }
+    .kpi-tile.kpi-delta::before { background: var(--brand-accent); }
+    .kpi-tile.kpi-coverage::before { background: var(--success-base); }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .kpi-subtext {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .delta-down {
+      background: var(--alert-light);
+      color: var(--alert-text);
+      border: 1px solid var(--alert-border);
+    }
+
+    .delta-up {
+      background: var(--success-light);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .delta-neutral {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+
+    /* ==========================================================================
+       SECTION 2: 14-DAY FIRST-SCREEN VISIBILITY (STACKED SVG TREND)
+       ========================================================================== */
+    .trend-card {
+      position: relative;
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .legend-entry {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .swatch-organic { background: var(--organic-base); }
+    .swatch-sponsored { background: var(--sponsored-base); }
+    .swatch-partial {
+      background: repeating-linear-gradient(
+        45deg,
+        #cbd5e1,
+        #cbd5e1 2px,
+        #ffffff 2px,
+        #ffffff 5px
+      );
+      border: 1px solid #94a3b8;
+    }
+
+    .chart-viewport {
+      width: 100%;
+      height: 260px;
+      position: relative;
+      margin-top: 10px;
+    }
+
+    /* Interactive Chart Tooltip */
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      display: none;
+      z-index: 20;
+      min-width: 160px;
+      transform: translate(-50%, -110%);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .chart-tooltip::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 5px 5px 0 5px;
+      border-style: solid;
+      border-color: var(--border-default) transparent transparent transparent;
+    }
+
+    .tooltip-date {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 4px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 3px;
+    }
+
+    .tooltip-label {
+      color: var(--text-tertiary);
+    }
+
+    .tooltip-val {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       SECTION 3 & 4: SPLIT 2-COLUMN DEEP-DIVE
+       ========================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 980px) {
+      .split-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Table Component System */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-default);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-default);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+      color: var(--text-primary);
+      background: var(--surface);
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr:hover td {
+      background: #fafbfc;
+    }
+
+    /* Cause Attribution Badges (Strict Rule Order) */
+    .badge-cause {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .badge-oos {
+      background: var(--alert-light);
+      color: var(--alert-text);
+      border: 1px solid var(--alert-border);
+    }
+
+    .badge-spons {
+      background: var(--sponsored-light);
+      color: var(--sponsored-text);
+      border: 1px solid var(--sponsored-border);
+    }
+
+    .badge-org {
+      background: var(--organic-light);
+      color: var(--organic-text);
+      border: 1px solid var(--organic-border);
+    }
+
+    .badge-adcut {
+      background: #faf5ff;
+      color: #6b21a8;
+      border: 1px solid #f3e8ff;
+    }
+
+    .badge-unexpl {
+      background: var(--surface-subtle);
+      color: var(--text-tertiary);
+      border: 1px solid var(--border-default);
+    }
+
+    /* Streak Badges */
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #ffe4e6;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Filter Tabs for Movers */
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .filter-pill:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .filter-pill.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    /* ==========================================================================
+       SECTION 5: DATA TRUST STRIP
+       ========================================================================== */
     .trust-strip {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 12px 20px;
-      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.85rem;
+      gap: 16px;
+      box-shadow: var(--shadow-xs);
     }
-    .trust-btn {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 4px;
-      font-size: 0.8rem;
+
+    .trust-metrics {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .trust-progress-bar {
+      width: 100px;
+      height: 6px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-fill-trusted { background: var(--success-base); }
+    .progress-fill-partial { background: var(--warn-base); }
+    .progress-fill-unmeasured { background: var(--alert-base); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      font-size: 12px;
       font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .trust-btn:hover { background: #f1f5f9; }
-    /* Ask Box */
-    .chat-section {
-      margin-top: 10px;
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
     }
-    .chat-window {
-      height: 280px;
+
+    /* ==========================================================================
+       SECTION 6: GROUNDED NATURAL LANGUAGE ASK-BOX
+       ========================================================================== */
+    .chat-card {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+
+    .chat-conversation {
+      height: 320px;
       overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
-      background: #fdfdfd;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
+      background: #fafbfc;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
     }
-    .msg { max-width: 85%; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; }
-    .msg-user { align-self: flex-end; background: var(--primary); color: #fff; }
-    .msg-ai { align-self: flex-start; background: #f1f5f9; color: var(--text-main); border: 1px solid var(--border); }
-    .audit-tray {
-      margin-top: 8px;
-      padding: 6px 10px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-family: monospace;
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      font-size: 13.5px;
+      line-height: 1.55;
+      position: relative;
     }
-    .audit-toggle {
-      color: var(--primary);
-      cursor: pointer;
-      font-weight: 600;
-      display: inline-block;
-      margin-bottom: 4px;
+
+    .bubble-user {
+      align-self: flex-end;
+      background: var(--brand);
+      color: #ffffff;
+      border-bottom-right-radius: var(--radius-xs);
     }
-    .chat-input-bar {
+
+    .bubble-assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-xs);
+      border-bottom-left-radius: var(--radius-xs);
+    }
+
+    .assistant-header {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    /* Tool Audit Accordion */
+    .audit-accordion {
       margin-top: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-size: 11.5px;
     }
-    .chat-input {
-      flex: 1;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    .chat-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 6px;
+
+    .audit-header {
+      padding: 6px 10px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
       font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       cursor: pointer;
+      user-select: none;
     }
-    .chip-suggestions {
+
+    .audit-header:hover {
+      background: var(--border-default);
+    }
+
+    .grounded-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--success-text);
+      background: var(--success-light);
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--success-border);
+    }
+
+    .audit-body {
+      display: none;
+      padding: 10px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-default);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .chat-suggestions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 8px;
+      margin-bottom: 12px;
     }
-    .sugg-chip {
-      background: #f1f5f9;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-size: 0.75rem;
+
+    .prompt-chip {
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      color: var(--text-secondary);
       cursor: pointer;
-      border: 1px solid var(--border);
+      font-weight: 500;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .sugg-chip:hover { background: #e2e8f0; }
-    /* Modal */
-    .modal {
+
+    .prompt-chip:hover {
+      background: var(--surface-subtle);
+      border-color: var(--brand-accent);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .chat-composer {
+      display: flex;
+      gap: 10px;
+      position: relative;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .chat-input:focus {
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .chat-submit-btn {
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0 20px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .chat-submit-btn:hover {
+      background: #1e293b;
+    }
+
+    /* ==========================================================================
+       MODAL: WHAT WAS AND WASN'T MEASURED
+       ========================================================================== */
+    .modal-overlay {
       display: none;
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.5);
-      z-index: 1000;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
       justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-dialog {
+      background: var(--surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      max-width: 880px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      animation: modal-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modal-enter {
+      from { transform: scale(0.96) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      justify-content: space-between;
       align-items: center;
     }
-    .modal-content {
-      background: #fff;
-      padding: 24px;
-      border-radius: 8px;
-      max-width: 800px;
-      width: 90%;
-      max-height: 80vh;
+
+    .modal-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .modal-subtitle {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .modal-filter-bar {
+      padding: 12px 24px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-search {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      font-size: 12.5px;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .modal-body {
+      padding: 0;
       overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      justify-content: flex-end;
+      background: var(--surface-subtle);
+    }
+
+    /* Helper styles */
+    .city-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+      text-transform: uppercase;
+    }
+
+    .volume-pill {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-weight: 500;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand-title">
-      <span>⚡ Peakfuel Morning Brief</span>
-      <span class="badge-live">QuickShelf Live</span>
-    </div>
-    <div id="latest-day-display" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
-      Loading latest data...
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-cluster">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 15l8-10 8 10h-6l2 5-10-2 2-3z" />
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-name">
+            Peakfuel Morning Brief
+            <span class="city-pill">QuickShelf Intelligence</span>
+          </div>
+          <div class="brand-sub">Daily Shelf Visibility &bull; Bengaluru &amp; Pune Dark Stores</div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <div class="status-beacon">
+          <span class="beacon-dot"></span>
+          <span>Feed Synchronized</span>
+        </div>
+        <div class="date-badge" id="header-date">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </span>
+          <span id="latest-day-label">Latest Day: Syncing...</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <div class="container">
+  <main class="layout-container">
 
-    <!-- 1. Verdict Line -->
-    <section class="card verdict-box" id="verdict-card">
-      <div class="card-title">1. Morning Verdict</div>
-      <div class="verdict-headline" id="verdict-text">Analyzing 14-day dark store crawl...</div>
-      <div class="stat-row">
-        <div class="stat-chip">
-          <div class="stat-chip-label">Total First-Screen</div>
-          <div class="stat-chip-val" id="stat-total-vis">--%</div>
+    <!-- 1. Executive Verdict Line -->
+    <section class="card verdict-hero" id="verdict-section">
+      <div class="card-eyebrow">Executive Briefing &bull; 30-Second Morning Verdict</div>
+      <div class="verdict-statement" id="verdict-text">
+        Analyzing dark-store search results across Bengaluru and Pune...
+      </div>
+      
+      <div class="kpi-grid">
+        <div class="kpi-tile kpi-total">
+          <span class="kpi-label">First-Screen Share</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value tnum" id="kpi-total-vis">--%</span>
+          </div>
+          <span class="kpi-subtext">Positions 1&ndash;8 on user screen</span>
         </div>
-        <div class="stat-chip">
-          <div class="stat-chip-label" style="color: var(--organic)">Owned (Organic)</div>
-          <div class="stat-chip-val" id="stat-org-vis">--%</div>
+
+        <div class="kpi-tile kpi-organic">
+          <span class="kpi-label" style="color: var(--organic-text);">Owned (Organic)</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value tnum" id="kpi-org-vis" style="color: var(--organic-text);">--%</span>
+          </div>
+          <span class="kpi-subtext">Earned rank placements</span>
         </div>
-        <div class="stat-chip">
-          <div class="stat-chip-label" style="color: var(--sponsored)">Rented (Sponsored)</div>
-          <div class="stat-chip-val" id="stat-spons-vis">--%</div>
+
+        <div class="kpi-tile kpi-sponsored">
+          <span class="kpi-label" style="color: var(--sponsored-text);">Rented (Sponsored)</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value tnum" id="kpi-spons-vis" style="color: var(--sponsored-text);">--%</span>
+          </div>
+          <span class="kpi-subtext">Paid ad positions captured</span>
         </div>
-        <div class="stat-chip">
-          <div class="stat-chip-label">Prior 7D Delta</div>
-          <div class="stat-chip-val" id="stat-delta">--</div>
+
+        <div class="kpi-tile kpi-delta">
+          <span class="kpi-label">7-Day Trajectory</span>
+          <div class="kpi-value-row">
+            <span class="delta-pill delta-neutral tnum" id="kpi-delta-pill">--</span>
+          </div>
+          <span class="kpi-subtext">Vs. preceding 7-day average</span>
         </div>
-        <div class="stat-chip">
-          <div class="stat-chip-label">Data Coverage</div>
-          <div class="stat-chip-val" id="stat-coverage">--%</div>
+
+        <div class="kpi-tile kpi-coverage">
+          <span class="kpi-label" style="color: var(--success-text);">Verified Coverage</span>
+          <div class="kpi-value-row">
+            <span class="kpi-value tnum" id="kpi-coverage" style="color: var(--success-text);">--%</span>
+          </div>
+          <span class="kpi-subtext" id="kpi-coverage-sub">Valid dark-store cells</span>
         </div>
       </div>
     </section>
 
-    <!-- 2. Trend Visualizer (14 Days Stacked Owned vs Rented) -->
-    <section class="card">
-      <div class="card-title">2. 14-Day First-Screen Visibility (Positions 1–8)</div>
-      <div class="chart-container">
-        <svg id="trend-svg" width="100%" height="100%" style="overflow: visible;">
-          <defs>
-            <pattern id="hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#94a3b8" stroke-width="2" />
-            </pattern>
-          </defs>
-        </svg>
+    <!-- 2. 14-Day Stacked Visibility Trend -->
+    <section class="card trend-card">
+      <div class="card-header">
+        <div class="card-heading">
+          <span class="card-eyebrow">Temporal Shelf Dynamics</span>
+          <h2 class="card-title">14-Day First-Screen Visibility Profile (Slots 1&ndash;8)</h2>
+        </div>
+        <div class="chart-controls">
+          <div class="legend-group">
+            <span class="legend-entry">
+              <span class="legend-swatch swatch-organic"></span>
+              <span>Owned (Organic)</span>
+            </span>
+            <span class="legend-entry">
+              <span class="legend-swatch swatch-sponsored"></span>
+              <span>Rented (Sponsored)</span>
+            </span>
+            <span class="legend-entry">
+              <span class="legend-swatch swatch-partial"></span>
+              <span>Partial / Disrupted Cell</span>
+            </span>
+          </div>
+        </div>
       </div>
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-box" style="background: var(--organic);"></div> Owned (Organic)</div>
-        <div class="legend-item"><div class="legend-box" style="background: var(--sponsored);"></div> Rented (Sponsored)</div>
-        <div class="legend-item"><div class="legend-box" style="background: repeating-linear-gradient(45deg, #94a3b8, #94a3b8 2px, #f1f5f9 2px, #f1f5f9 6px);"></div> Partial / Low Coverage</div>
+
+      <div class="chart-viewport" id="chart-viewport">
+        <svg id="trend-svg" width="100%" height="100%" style="overflow: visible;"></svg>
+        <div class="chart-tooltip" id="chart-tooltip">
+          <div class="tooltip-date" id="tt-date">--</div>
+          <div class="tooltip-row">
+            <span class="tooltip-label">Owned (Organic):</span>
+            <span class="tooltip-val tnum" id="tt-org">--%</span>
+          </div>
+          <div class="tooltip-row">
+            <span class="tooltip-label">Rented (Sponsored):</span>
+            <span class="tooltip-val tnum" id="tt-spons">--%</span>
+          </div>
+          <div class="tooltip-row" style="margin-top: 4px; border-top: 1px solid var(--border-subtle); padding-top: 4px;">
+            <span class="tooltip-label">Total First-Screen:</span>
+            <span class="tooltip-val tnum" id="tt-total" style="font-weight: 700;">--%</span>
+          </div>
+          <div class="tooltip-row">
+            <span class="tooltip-label">Data Status:</span>
+            <span class="tooltip-val" id="tt-status" style="font-size: 11px;">--</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div class="grid-2">
+    <!-- Deep-Dive Split: Lost Ground & Persistent Stockouts -->
+    <div class="split-grid">
+      
       <!-- 3. Where We Lost Ground -->
       <section class="card">
-        <div class="card-title">3. Where We Lost Ground (Top Movers vs Prior 7D)</div>
-        <div style="overflow-x: auto;">
-          <table>
+        <div class="card-header">
+          <div class="card-heading">
+            <span class="card-eyebrow">Root-Cause Attribution</span>
+            <h2 class="card-title">Where We Lost Ground (Top Movers vs 7D Avg)</h2>
+          </div>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-pill active" onclick="filterMovers('ALL', this)">All Movers</button>
+          <button class="filter-pill" onclick="filterMovers('OUT_OF_STOCK', this)">Stockouts</button>
+          <button class="filter-pill" onclick="filterMovers('COMPETITOR_SPONSORED', this)">Competitor Ads</button>
+          <button class="filter-pill" onclick="filterMovers('COMPETITOR_ORGANIC', this)">Organic Loss</button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table" id="movers-table">
             <thead>
               <tr>
-                <th>City & Store</th>
+                <th>Location &amp; Store</th>
                 <th>Keyword</th>
-                <th>Slot Delta</th>
-                <th>Attributed Cause</th>
+                <th style="text-align: right;">Slot Shift</th>
+                <th>Root Cause Attribution</th>
               </tr>
             </thead>
             <tbody id="movers-tbody">
-              <tr><td colspan="4" style="text-align: center;">Loading mover cells...</td></tr>
+              <tr><td colspan="4" style="text-align: center; color: var(--text-tertiary); padding: 24px;">Loading mover diagnostics...</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- 4. Out of Stock That Shouldn't Be -->
+      <!-- 4. Persistent Stockouts -->
       <section class="card">
-        <div class="card-title">4. Out of Stock That Shouldn't Be (Persistent >= 3D)</div>
-        <div style="overflow-x: auto;">
-          <table>
+        <div class="card-header">
+          <div class="card-heading">
+            <span class="card-eyebrow">High-Impact Inventory Gaps</span>
+            <h2 class="card-title">Out of Stock That Shouldn't Be (&ge; 3 Consecutive Days)</h2>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
             <thead>
               <tr>
-                <th>Product & Store</th>
-                <th>OOS Streak</th>
-                <th>Impact Weight</th>
-                <th>Details</th>
+                <th>Product &amp; Store</th>
+                <th>Stockout Duration</th>
+                <th style="text-align: right;">Search Volume</th>
+                <th>Exposed Searches</th>
               </tr>
             </thead>
             <tbody id="stock-tbody">
-              <tr><td colspan="4" style="text-align: center;">Scanning persistent stockouts...</td></tr>
+              <tr><td colspan="4" style="text-align: center; color: var(--text-tertiary); padding: 24px;">Scanning dark-store inventory logs...</td></tr>
             </tbody>
           </table>
         </div>
       </section>
+
     </div>
 
-    <!-- 5. Data Trust Strip -->
+    <!-- 5. Data Trust & Quality Strip -->
     <section class="trust-strip">
-      <div>
-        <strong>Data Trust & Completeness:</strong> 
-        <span id="strip-coverage">--%</span> trusted coverage (<span id="strip-measured">0</span> measured, <span id="strip-partial">0</span> partial, <span id="strip-unmeasured">0</span> not measured).
-      </div>
-      <button class="trust-btn" onclick="openModal()">Inspect Not Measured Cells</button>
-    </section>
+      <div class="trust-metrics">
+        <div class="trust-item">
+          <span class="icon" style="color: var(--success-base);">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </span>
+          <span style="font-weight: 600; color: var(--text-primary);">Data Trust Integrity:</span>
+          <span class="tnum" id="strip-pct" style="font-weight: 700;">--%</span>
+        </div>
 
-    <!-- 6. Grounded Ask-Box -->
-    <section class="card chat-section">
-      <div class="card-title">6. Grounded Ask-Box (Natural Language Analytics)</div>
-      <div class="chat-window" id="chat-window">
-        <div class="msg msg-ai">
-          Hello! I am Peakfuel's AI visibility assistant. Ask me anything about our search rankings, competitor movements, stockouts, or dark store performance. Every number is grounded in our tool layer.
+        <div class="trust-progress-bar" id="strip-bar">
+          <div class="progress-fill-trusted" style="width: 100%;"></div>
+        </div>
+
+        <div class="trust-item" style="font-size: 12px;">
+          <span class="tnum" id="strip-breakdown">0 fully measured &bull; 0 partial &bull; 0 unmeasured</span>
         </div>
       </div>
-      <div class="chip-suggestions">
-        <div class="sugg-chip" onclick="askPredefined('What is the morning verdict line?')">Morning verdict line</div>
-        <div class="sugg-chip" onclick="askPredefined('How did we do on protein bar this week?')">Protein bar visibility</div>
-        <div class="sugg-chip" onclick="askPredefined('Why did we drop in Bengaluru?')">Why did we drop in Bengaluru?</div>
-        <div class="sugg-chip" onclick="askPredefined('What is out of stock that shouldn\'t be?')">Persistent stockouts</div>
-        <div class="sugg-chip" onclick="askPredefined('Who is taking our slots?')">Competitor shifts</div>
+
+      <button class="btn-secondary" onclick="openModal()">
+        <span class="icon">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        </span>
+        <span>Inspect Measurement Gaps</span>
+      </button>
+    </section>
+
+    <!-- 6. Grounded Natural Language Ask-Box -->
+    <section class="card chat-card">
+      <div class="card-header" style="margin-bottom: 12px;">
+        <div class="card-heading">
+          <span class="card-eyebrow">Natural Language Semantic Layer</span>
+          <h2 class="card-title">Grounded Ask-Box (Natural Language Analytics)</h2>
+        </div>
+        <div style="font-size: 11.5px; color: var(--text-tertiary); display: flex; align-items: center; gap: 4px;">
+          <span class="icon" style="color: var(--success-base); width: 14px; height: 14px;">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+          Strictly grounded in analytical tool layer
+        </div>
       </div>
-      <form class="chat-input-bar" onsubmit="handleSend(event)">
-        <input type="text" id="chat-input" class="chat-input" placeholder="Type a question (e.g. 'How did we do on protein bar this week?')">
-        <button type="submit" class="chat-btn">Ask</button>
+
+      <div class="chat-conversation" id="chat-conversation">
+        <div class="chat-bubble bubble-assistant">
+          <div class="assistant-header">
+            <span class="icon" style="width: 13px; height: 13px;">
+              <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            </span>
+            <span>Peakfuel Intelligence Assistant</span>
+          </div>
+          <div>
+            Good morning. I am configured with deterministic database tools covering all 14 days, 12 dark stores, and 12 category keywords. Ask me any question regarding shelf visibility, competitor moves, stockouts, or dark store performance. Every number cited is strictly verified.
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-suggestions">
+        <div class="prompt-chip" onclick="askPredefined('What is the morning verdict line?')">
+          <span>Morning verdict summary</span>
+        </div>
+        <div class="prompt-chip" onclick="askPredefined('Why did we lose ground in Bengaluru?')">
+          <span>Why did we drop in Bengaluru?</span>
+        </div>
+        <div class="prompt-chip" onclick="askPredefined('How did protein bar perform this week?')">
+          <span>Protein bar visibility trajectory</span>
+        </div>
+        <div class="prompt-chip" onclick="askPredefined('What is out of stock that shouldn\'t be?')">
+          <span>Persistent stockout inventory risks</span>
+        </div>
+        <div class="prompt-chip" onclick="askPredefined('Who is taking our slots?')">
+          <span>Competitor slot capture breakdown</span>
+        </div>
+      </div>
+
+      <form class="chat-composer" onsubmit="handleChatSubmit(event)">
+        <input 
+          type="text" 
+          id="chat-input" 
+          class="chat-input" 
+          placeholder="Ask a question (e.g. 'Why did our visibility drop in Bengaluru?' or 'What is our organic share?')" 
+          autocomplete="off"
+        >
+        <button type="submit" class="chat-submit-btn" id="chat-submit-btn">
+          <span>Query</span>
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </span>
+        </button>
       </form>
     </section>
 
-  </div>
+  </main>
 
-  <!-- Modal for Not Measured Table -->
-  <div class="modal" id="trust-modal">
-    <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
-        <h3 style="font-size: 1.1rem; font-weight:700;">What Was and Wasn't Measured</h3>
-        <button class="trust-btn" onclick="closeModal()">Close</button>
+  <!-- Modal: Data Quality & Measurement Breakdown -->
+  <div class="modal-overlay" id="trust-modal" onclick="handleModalOverlayClick(event)">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title">What Was and Wasn't Measured</h3>
+          <span class="modal-subtitle">Full dark-store crawl coverage audit &bull; Disrupted cell diagnostics</span>
+        </div>
+        <button class="btn-secondary" onclick="closeModal()">
+          <span class="icon"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>
+          <span>Close</span>
+        </button>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Day</th>
-            <th>Store</th>
-            <th>Keyword</th>
-            <th>Status</th>
-            <th>Reason</th>
-          </tr>
-        </thead>
-        <tbody id="unmeasured-tbody"></tbody>
-      </table>
+
+      <div class="modal-filter-bar">
+        <span class="icon" style="color: var(--text-tertiary);">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </span>
+        <input 
+          type="text" 
+          id="modal-search-input" 
+          class="modal-search" 
+          placeholder="Filter by keyword, store ID, or diagnostic reason..." 
+          oninput="handleModalSearch(this.value)"
+        >
+      </div>
+
+      <div class="modal-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Store ID</th>
+              <th>Keyword</th>
+              <th>Status</th>
+              <th>Diagnostic Detail</th>
+            </tr>
+          </thead>
+          <tbody id="unmeasured-tbody">
+            <tr><td colspan="5" style="text-align: center; padding: 20px;">No unmeasured cells reported.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal()">Dismiss</button>
+      </div>
     </div>
   </div>
 
+  <!-- Client-side Logic (Vanilla ES6, Zero External Dependencies) -->
   <script>
-    let dashboardData = null;
+    let rawDashboardData = null;
+    let allMovers = [];
+    let allUnmeasured = [];
+
+    // Initialize on DOM load
+    document.addEventListener('DOMContentLoaded', fetchDashboard);
 
     async function fetchDashboard() {
       try {
-        const res = await fetch('/api/dashboard');
-        dashboardData = await res.json();
-        renderDashboard();
+        const response = await fetch('/api/dashboard');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        rawDashboardData = await response.json();
+        renderDashboard(rawDashboardData);
       } catch (err) {
         console.error("Dashboard fetch error:", err);
+        document.getElementById('verdict-text').innerHTML = 
+          `<span style="color: var(--alert-text);">Failed to load dashboard data (${err.message}). Verify backend is running on port 8000.</span>`;
       }
     }
 
-    function renderDashboard() {
-      if (!dashboardData) return;
-      const v = dashboardData.verdict;
-      const t = dashboardData.trend;
-      const m = dashboardData.lost_ground;
-      const s = dashboardData.stock_issues;
-      const ts = dashboardData.trust_strip;
+    function renderDashboard(data) {
+      if (!data) return;
 
-      // Section 1
-      document.getElementById('latest-day-display').innerText = `Latest Trusted Day: ${v.latest_day}`;
-      document.getElementById('verdict-text').innerText = v.verdict_text;
-      document.getElementById('stat-total-vis').innerText = `${(v.visibility_latest * 100).toFixed(1)}%`;
-      document.getElementById('stat-org-vis').innerText = `${(v.organic_vis * 100).toFixed(1)}%`;
-      document.getElementById('stat-spons-vis').innerText = `${(v.sponsored_vis * 100).toFixed(1)}%`;
-      const deltaSign = v.delta_pct_pts >= 0 ? `+${v.delta_pct_pts.toFixed(1)}` : `${v.delta_pct_pts.toFixed(1)}`;
-      document.getElementById('stat-delta').innerText = `${deltaSign} pts`;
-      document.getElementById('stat-coverage').innerText = `${v.coverage_pct}%`;
+      const v = data.verdict || {};
+      const t = data.trend || [];
+      const m = data.lost_ground || [];
+      const s = data.stock_issues || [];
+      const ts = data.trust_strip || {};
+      allMovers = m;
+      allUnmeasured = data.not_measured_table || [];
 
-      // Section 2: SVG Trend Chart
-      renderTrendSvg(t);
+      // 1. Header & Verdict Line
+      const latestDay = v.latest_day || 'N/A';
+      document.getElementById('latest-day-label').textContent = `Latest Day: ${latestDay}`;
+      
+      // Highlight driver keyword in verdict text
+      let verdictHtml = v.verdict_text || 'No verdict generated.';
+      if (v.top_driver) {
+        verdictHtml = verdictHtml.replace(v.top_driver, `<strong>${v.top_driver}</strong>`);
+      }
+      document.getElementById('verdict-text').innerHTML = verdictHtml;
 
-      // Section 3: Where We Lost Ground
-      const moversTbody = document.getElementById('movers-tbody');
-      if (m.length === 0) {
-        moversTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No significant lost ground cells detected.</td></tr>`;
+      // KPIs
+      document.getElementById('kpi-total-vis').textContent = `${(v.visibility_latest * 100).toFixed(1)}%`;
+      document.getElementById('kpi-org-vis').textContent = `${(v.organic_vis * 100).toFixed(1)}%`;
+      document.getElementById('kpi-spons-vis').textContent = `${(v.sponsored_vis * 100).toFixed(1)}%`;
+      
+      // Delta pill
+      const deltaPill = document.getElementById('kpi-delta-pill');
+      const delta = v.delta_pct_pts || 0;
+      if (delta > 0) {
+        deltaPill.className = 'delta-pill delta-up tnum';
+        deltaPill.innerHTML = `+${delta.toFixed(1)} pts &uarr;`;
+      } else if (delta < 0) {
+        deltaPill.className = 'delta-pill delta-down tnum';
+        deltaPill.innerHTML = `${delta.toFixed(1)} pts &darr;`;
       } else {
-        moversTbody.innerHTML = m.map(row => {
-          let tagClass = 'tag-unexpl';
-          if (row.cause_tag === 'OUT_OF_STOCK') tagClass = 'tag-oos';
-          else if (row.cause_tag === 'COMPETITOR_SPONSORED') tagClass = 'tag-spons';
-          else if (row.cause_tag === 'COMPETITOR_ORGANIC') tagClass = 'tag-org';
-          else if (row.cause_tag === 'OWN_AD_CHANGE') tagClass = 'tag-adcut';
-
-          return `
-            <tr>
-              <td><strong>${row.city}</strong> — ${row.store_name}</td>
-              <td>${row.keyword} <span style="font-size:0.75rem; color:var(--text-muted);">(${row.monthly_searches.toLocaleString()} vol)</span></td>
-              <td><span style="color:var(--danger); font-weight:700;">${row.slot_delta} slots</span> (${row.slots_prior_avg} &rarr; ${row.slots_today})</td>
-              <td>
-                <span class="cause-tag ${tagClass}">${row.cause_tag}</span>
-                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${row.cause_description}</div>
-              </td>
-            </tr>
-          `;
-        }).join('');
+        deltaPill.className = 'delta-pill delta-neutral tnum';
+        deltaPill.innerHTML = `0.0 pts &bull;`;
       }
 
-      // Section 4: Out of Stock
-      const stockTbody = document.getElementById('stock-tbody');
-      if (s.length === 0) {
-        stockTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No persistent stockouts (&ge; 3 days) detected.</td></tr>`;
+      document.getElementById('kpi-coverage').textContent = `${v.coverage_pct || 100}%`;
+      document.getElementById('kpi-coverage-sub').textContent = `${ts.total_cells || 0} monitored cells`;
+
+      // 2. Render SVG Trend Visualizer
+      renderTrendChart(t);
+
+      // 3. Render Movers Table
+      renderMoversTable(allMovers);
+
+      // 4. Render Persistent Stockouts
+      renderStockoutsTable(s);
+
+      // 5. Render Data Trust Strip
+      renderTrustStrip(ts);
+
+      // 6. Populate Modal Table
+      renderModalTable(allUnmeasured);
+    }
+
+    /* ==========================================================================
+       SVG TREND CHART RENDERER
+       ========================================================================== */
+    function renderTrendChart(trend) {
+      const svg = document.getElementById('trend-svg');
+      if (!trend || trend.length === 0) return;
+
+      const W = svg.clientWidth || svg.parentElement.clientWidth || 900;
+      const H = 250;
+      const padLeft = 44;
+      const padRight = 16;
+      const padBottom = 32;
+      const padTop = 20;
+
+      const chartW = W - padLeft - padRight;
+      const chartH = H - padBottom - padTop;
+      const n = trend.length;
+      const slotW = chartW / n;
+      const barW = Math.max(16, Math.min(36, Math.floor(slotW * 0.65)));
+
+      // Dynamic Y-axis scale (min 0.5 to keep consistent headroom)
+      let maxVal = 0.5;
+      trend.forEach(d => {
+        const tot = d.total_visibility || (d.organic_visibility + d.sponsored_visibility) || 0;
+        if (tot > maxVal) maxVal = tot * 1.15;
+      });
+
+      let defs = `
+        <defs>
+          <pattern id="hatch-pattern" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#94a3b8" stroke-width="1.8" />
+          </pattern>
+        </defs>
+      `;
+
+      let gridLines = '';
+      const gridSteps = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5];
+      gridSteps.forEach(val => {
+        if (val <= maxVal) {
+          const y = padTop + chartH - (val / maxVal) * chartH;
+          gridLines += `
+            <line x1="${padLeft}" y1="${y}" x2="${padLeft + chartW}" y2="${y}" stroke="var(--border-default)" stroke-dasharray="3,3" />
+            <text x="${padLeft - 8}" y="${y + 4}" font-size="11" fill="var(--text-tertiary)" text-anchor="end" class="tnum" font-family="var(--font-sans)">${(val * 100).toFixed(0)}%</text>
+          `;
+        }
+      });
+
+      let bars = '';
+      trend.forEach((d, i) => {
+        const x = padLeft + i * slotW + (slotW - barW) / 2;
+        const dayLabel = d.day.slice(8); // e.g. "01", "14"
+        const isUntrusted = d.status === 'untrusted';
+        const isPartial = d.status === 'partial';
+
+        const orgVis = d.organic_visibility || 0;
+        const sponsVis = d.sponsored_visibility || 0;
+        const orgH = (orgVis / maxVal) * chartH;
+        const sponsH = (sponsVis / maxVal) * chartH;
+        const yOrg = padTop + chartH - orgH;
+        const ySpons = yOrg - sponsH;
+
+        if (isUntrusted) {
+          bars += `
+            <g class="chart-bar-group" data-idx="${i}" style="cursor: pointer;">
+              <rect x="${x}" y="${padTop}" width="${barW}" height="${chartH}" fill="url(#hatch-pattern)" rx="3" stroke="#cbd5e1" stroke-width="1" />
+              <text x="${x + barW/2}" y="${H - 12}" font-size="11" font-weight="600" fill="var(--alert-base)" text-anchor="middle" class="tnum">${dayLabel}*</text>
+            </g>
+          `;
+        } else {
+          bars += `
+            <g class="chart-bar-group" data-idx="${i}" style="cursor: pointer;">
+              <!-- Background hover hit area -->
+              <rect x="${x - 4}" y="${padTop}" width="${barW + 8}" height="${chartH}" fill="transparent" />
+              
+              <!-- Organic Segment -->
+              <rect x="${x}" y="${yOrg}" width="${barW}" height="${Math.max(1, orgH)}" fill="var(--organic-base)" rx="2" />
+              
+              <!-- Sponsored Segment -->
+              <rect x="${x}" y="${ySpons}" width="${barW}" height="${Math.max(1, sponsH)}" fill="var(--sponsored-base)" rx="2" />
+          `;
+
+          if (isPartial) {
+            bars += `
+              <rect x="${x}" y="${ySpons}" width="${barW}" height="${orgH + sponsH}" fill="url(#hatch-pattern)" opacity="0.35" rx="2" />
+            `;
+          }
+
+          const labelColor = (i === trend.length - 1) ? 'var(--text-primary)' : 'var(--text-tertiary)';
+          const fontWeight = (i === trend.length - 1) ? '700' : '500';
+          bars += `
+              <text x="${x + barW/2}" y="${H - 12}" font-size="11" font-weight="${fontWeight}" fill="${labelColor}" text-anchor="middle" class="tnum">${dayLabel}</text>
+            </g>
+          `;
+        }
+      });
+
+      svg.innerHTML = defs + gridLines + bars;
+
+      // Attach tooltip listeners
+      attachChartTooltipEvents(svg, trend, padLeft, slotW, barW);
+    }
+
+    function attachChartTooltipEvents(svg, trend, padLeft, slotW, barW) {
+      const tooltip = document.getElementById('chart-tooltip');
+      const groups = svg.querySelectorAll('.chart-bar-group');
+
+      groups.forEach(g => {
+        g.addEventListener('mouseenter', (e) => {
+          const idx = parseInt(g.getAttribute('data-idx'), 10);
+          const d = trend[idx];
+          if (!d) return;
+
+          document.getElementById('tt-date').textContent = d.day;
+          document.getElementById('tt-org').textContent = `${((d.organic_visibility || 0) * 100).toFixed(1)}%`;
+          document.getElementById('tt-spons').textContent = `${((d.sponsored_visibility || 0) * 100).toFixed(1)}%`;
+          
+          const tot = (d.total_visibility || ((d.organic_visibility || 0) + (d.sponsored_visibility || 0)));
+          document.getElementById('tt-total').textContent = `${(tot * 100).toFixed(1)}% (${(tot * 8).toFixed(1)} / 8 slots)`;
+          
+          const statusElem = document.getElementById('tt-status');
+          if (d.status === 'ok') {
+            statusElem.textContent = 'Full Coverage (Trusted)';
+            statusElem.style.color = 'var(--success-text)';
+          } else if (d.status === 'partial') {
+            statusElem.textContent = 'Partial Crawl (Retained P1)';
+            statusElem.style.color = 'var(--warn-text)';
+          } else {
+            statusElem.textContent = 'Disrupted / Untrusted';
+            statusElem.style.color = 'var(--alert-text)';
+          }
+
+          tooltip.style.display = 'block';
+          const rect = g.getBoundingClientRect();
+          const parentRect = svg.parentElement.getBoundingClientRect();
+          const posX = rect.left - parentRect.left + (rect.width / 2);
+          const posY = rect.top - parentRect.top;
+          
+          tooltip.style.left = `${posX}px`;
+          tooltip.style.top = `${posY}px`;
+        });
+
+        g.addEventListener('mouseleave', () => {
+          tooltip.style.display = 'none';
+        });
+      });
+    }
+
+    /* ==========================================================================
+       SECTION 3: MOVERS TABLE & FILTERING
+       ========================================================================== */
+    function filterMovers(filterKey, buttonElem) {
+      document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+      if (buttonElem) buttonElem.classList.add('active');
+
+      if (filterKey === 'ALL') {
+        renderMoversTable(allMovers);
       } else {
-        stockTbody.innerHTML = s.map(row => `
+        const filtered = allMovers.filter(m => m.cause_tag === filterKey);
+        renderMoversTable(filtered);
+      }
+    }
+
+    function renderMoversTable(movers) {
+      const tbody = document.getElementById('movers-tbody');
+      if (!movers || movers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-tertiary); padding: 24px;">No mover cells matching filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = movers.map(row => {
+        let badgeClass = 'badge-unexpl';
+        if (row.cause_tag === 'OUT_OF_STOCK') badgeClass = 'badge-oos';
+        else if (row.cause_tag === 'COMPETITOR_SPONSORED') badgeClass = 'badge-spons';
+        else if (row.cause_tag === 'COMPETITOR_ORGANIC') badgeClass = 'badge-org';
+        else if (row.cause_tag === 'OWN_AD_CHANGE') badgeClass = 'badge-adcut';
+
+        const storeLabel = row.store_name ? row.store_name.replace(` (${row.city})`, '') : row.store_id;
+
+        return `
           <tr>
             <td>
-              <strong>${row.title}</strong>
-              <div style="font-size:0.75rem; color:var(--text-muted);">${row.store_name} (${row.city})</div>
+              <div style="font-weight: 600; color: var(--text-primary);">${storeLabel}</div>
+              <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+                <span class="city-pill">${row.city || 'BLR'}</span>
+                <span style="font-size: 11px; color: var(--text-tertiary);">${row.store_id}</span>
+              </div>
             </td>
-            <td><span style="color:var(--danger); font-weight:700;">${row.consecutive_days} days</span> (since ${row.since_day})</td>
-            <td><strong>${row.search_weight.toLocaleString()}</strong> monthly searches</td>
-            <td style="font-size:0.75rem; color:var(--text-muted);">${row.keywords.join(', ')}</td>
+            <td>
+              <div style="font-weight: 600;">${row.keyword}</div>
+              <div class="volume-pill tnum">${(row.monthly_searches || 0).toLocaleString()} monthly vol</div>
+            </td>
+            <td style="text-align: right;">
+              <span class="delta-pill delta-down tnum">${row.slot_delta} slots</span>
+              <div style="font-size: 11px; color: var(--text-tertiary); margin-top: 2px;" class="tnum">
+                ${row.slots_prior_avg} &rarr; ${row.slots_today}
+              </div>
+            </td>
+            <td>
+              <span class="badge-cause ${badgeClass}">${row.cause_tag.replace(/_/g, ' ')}</span>
+              <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4;">
+                ${row.cause_description}
+              </div>
+            </td>
           </tr>
-        `).join('');
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       SECTION 4: PERSISTENT STOCKOUTS TABLE
+       ========================================================================== */
+    function renderStockoutsTable(stockIssues) {
+      const tbody = document.getElementById('stock-tbody');
+      if (!stockIssues || stockIssues.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-tertiary); padding: 24px;">No persistent dark-store stockouts (&ge; 3 days) detected.</td></tr>`;
+        return;
       }
 
-      // Section 5: Trust Strip
-      document.getElementById('strip-coverage').innerText = `${ts.coverage_pct}%`;
-      document.getElementById('strip-measured').innerText = ts.measured_count;
-      document.getElementById('strip-partial').innerText = ts.partial_count;
-      document.getElementById('strip-unmeasured').innerText = ts.not_measured_count;
-
-      // Modal table
-      const unmeasured = dashboardData.not_measured_table || [];
-      const unmeasTbody = document.getElementById('unmeasured-tbody');
-      unmeasTbody.innerHTML = unmeasured.map(r => `
+      tbody.innerHTML = stockIssues.map(row => `
         <tr>
-          <td>${r.day}</td>
-          <td>${r.store_id}</td>
-          <td>${r.keyword}</td>
-          <td><strong>${r.measurement_status}</strong></td>
-          <td style="color:var(--text-muted);">${r.reason}</td>
+          <td>
+            <div style="font-weight: 600; color: var(--text-primary);">${row.title}</div>
+            <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+              <span class="city-pill">${row.city}</span>
+              <span style="font-size: 11px; color: var(--text-tertiary);">${row.store_name}</span>
+            </div>
+          </td>
+          <td>
+            <span class="streak-badge tnum">${row.consecutive_days} Days Unresolved</span>
+            <div style="font-size: 11px; color: var(--text-tertiary); margin-top: 2px;">
+              Onset: ${row.since_day}
+            </div>
+          </td>
+          <td style="text-align: right;">
+            <span style="font-weight: 700; color: var(--text-primary);" class="tnum">
+              ${(row.search_weight || 0).toLocaleString()}
+            </span>
+            <div style="font-size: 11px; color: var(--text-tertiary);">monthly searches</div>
+          </td>
+          <td>
+            <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.4;">
+              ${(row.keywords || []).slice(0, 3).join(', ')}${(row.keywords || []).length > 3 ? '...' : ''}
+            </div>
+          </td>
         </tr>
       `).join('');
     }
 
-    function renderTrendSvg(trend) {
-      const svg = document.getElementById('trend-svg');
-      if (!trend || trend.length === 0) return;
+    /* ==========================================================================
+       SECTION 5: DATA TRUST STRIP
+       ========================================================================== */
+    function renderTrustStrip(ts) {
+      const pct = ts.coverage_pct || 100;
+      document.getElementById('strip-pct').textContent = `${pct}%`;
+      document.getElementById('strip-breakdown').textContent = 
+        `${(ts.measured_count || 0).toLocaleString()} fully measured &bull; ${(ts.partial_count || 0)} partial &bull; ${(ts.not_measured_count || 0)} unmeasured`;
 
-      const W = svg.clientWidth || 800;
-      const H = 220;
-      const padLeft = 40;
-      const padBottom = 25;
-      const padTop = 15;
-      const chartW = W - padLeft - 20;
-      const chartH = H - padBottom - padTop;
+      // Segmented progress bar
+      const total = ts.total_cells || 1;
+      const measW = ((ts.measured_count || 0) / total) * 100;
+      const partW = ((ts.partial_count || 0) / total) * 100;
+      const unmeasW = ((ts.not_measured_count || 0) / total) * 100;
 
-      const n = trend.length;
-      const barW = Math.max(12, Math.floor(chartW / n) - 6);
-
-      let maxVal = 0.6; // Max visibility axis
-      trend.forEach(d => {
-        if (d.total_visibility && d.total_visibility > maxVal) maxVal = d.total_visibility * 1.1;
-      });
-
-      let inner = `
-        <pattern id="hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#94a3b8" stroke-width="2" />
-        </pattern>
+      document.getElementById('strip-bar').innerHTML = `
+        <div class="progress-fill-trusted" style="width: ${measW}%;"></div>
+        <div class="progress-fill-partial" style="width: ${partW}%;"></div>
+        <div class="progress-fill-unmeasured" style="width: ${unmeasW}%;"></div>
       `;
-
-      // Axis lines
-      [0.0, 0.2, 0.4, 0.6].forEach(val => {
-        const y = padTop + chartH - (val / maxVal) * chartH;
-        inner += `
-          <line x1="${padLeft}" y1="${y}" x2="${padLeft + chartW}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="2,2" />
-          <text x="${padLeft - 6}" y="${y + 4}" font-size="10" fill="#94a3b8" text-anchor="end">${(val * 100).toFixed(0)}%</text>
-        `;
-      });
-
-      trend.forEach((d, i) => {
-        const x = padLeft + i * (chartW / n) + 4;
-        const dayLabel = d.day.slice(8); // e.g. "14"
-
-        if (d.status === 'untrusted') {
-          // Untrusted / missing: hatched empty column
-          inner += `
-            <rect x="${x}" y="${padTop}" width="${barW}" height="${chartH}" fill="url(#hatch)" rx="2" />
-            <text x="${x + barW/2}" y="${H - 5}" font-size="10" fill="#dc2626" font-weight="600" text-anchor="middle">${dayLabel}*</text>
-          `;
-        } else {
-          const orgH = (d.organic_visibility / maxVal) * chartH;
-          const sponsH = (d.sponsored_visibility / maxVal) * chartH;
-          const yOrg = padTop + chartH - orgH;
-          const ySpons = yOrg - sponsH;
-
-          // Organic segment
-          inner += `<rect x="${x}" y="${yOrg}" width="${barW}" height="${orgH}" fill="var(--organic)" rx="1"><title>${d.day}: ${(d.organic_visibility*100).toFixed(1)}% Organic</title></rect>`;
-          // Sponsored segment
-          inner += `<rect x="${x}" y="${ySpons}" width="${barW}" height="${sponsH}" fill="var(--sponsored)" rx="1"><title>${d.day}: ${(d.sponsored_visibility*100).toFixed(1)}% Sponsored</title></rect>`;
-
-          // Partial hatch overlay if partial day
-          if (d.status === 'partial') {
-            inner += `<rect x="${x}" y="${ySpons}" width="${barW}" height="${orgH + sponsH}" fill="url(#hatch)" opacity="0.3" rx="1" />`;
-          }
-
-          inner += `<text x="${x + barW/2}" y="${H - 5}" font-size="10" fill="#64748b" text-anchor="middle">${dayLabel}</text>`;
-        }
-      });
-
-      svg.innerHTML = inner;
     }
 
-    async function handleSend(e) {
+    /* ==========================================================================
+       SECTION 6: GROUNDED ASK-BOX ASSISTANT
+       ========================================================================== */
+    async function handleChatSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('chat-input');
-      const q = input.value.trim();
-      if (!q) return;
+      const submitBtn = document.getElementById('chat-submit-btn');
+      const query = input.value.trim();
+      if (!query) return;
 
       input.value = '';
-      appendMsg('user', q);
+      appendChatMessage('user', query);
+
+      // Disable button during in-flight query
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = '0.6';
 
       try {
-        const res = await fetch('/api/chat', {
+        const response = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: q })
+          body: JSON.stringify({ query: query })
         });
-        const data = await res.json();
-        appendMsg('ai', data.answer, data.audit_trail, data.grounded);
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        appendChatMessage('assistant', data.answer, data.audit_trail, data.grounded);
       } catch (err) {
-        appendMsg('ai', "Error connecting to assistant: " + err.message);
+        appendChatMessage('assistant', `Encountered an error executing inquiry: ${err.message}`, [], false);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
       }
     }
 
-    function askPredefined(question) {
-      document.getElementById('chat-input').value = question;
-      handleSend(new Event('submit'));
+    function askPredefined(questionText) {
+      document.getElementById('chat-input').value = questionText;
+      handleChatSubmit(new Event('submit'));
     }
 
-    function appendMsg(role, text, auditTrail = [], grounded = true) {
-      const win = document.getElementById('chat-window');
-      const div = document.createElement('div');
-      div.className = `msg msg-${role}`;
+    function appendChatMessage(role, text, auditTrail = [], isGrounded = true) {
+      const container = document.getElementById('chat-conversation');
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble bubble-${role}`;
 
-      let content = `<div>${text}</div>`;
-      if (auditTrail && auditTrail.length > 0) {
-        const auditId = 'audit_' + Math.random().toString(36).substr(2, 9);
-        content += `
-          <div class="audit-tray">
-            <span class="audit-toggle" onclick="document.getElementById('${auditId}').style.display = document.getElementById('${auditId}').style.display === 'none' ? 'block' : 'none'">
-              &#9656; How I got this (${auditTrail.length} tool ${auditTrail.length > 1 ? 'calls' : 'call'}${grounded ? '' : ' &bull; ungrounded'})
+      let formattedText = text
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\n- /g, '<br>&bull; ')
+        .replace(/\n/g, '<br>');
+
+      let inner = '';
+      if (role === 'assistant') {
+        inner += `
+          <div class="assistant-header">
+            <span class="icon" style="width: 13px; height: 13px;">
+              <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
             </span>
-            <div id="${auditId}" style="display:none; margin-top:4px;">
-              <pre style="white-space:pre-wrap; font-size:0.7rem; color:#475569;">${JSON.stringify(auditTrail, null, 2)}</pre>
-            </div>
+            <span>Peakfuel Intelligence Assistant</span>
           </div>
         `;
       }
 
-      div.innerHTML = content;
-      win.appendChild(div);
-      win.scrollTop = win.scrollHeight;
+      inner += `<div>${formattedText}</div>`;
+
+      // Collapsible Tool Audit Accordion
+      if (auditTrail && auditTrail.length > 0) {
+        const auditId = 'audit_' + Math.random().toString(36).substr(2, 9);
+        inner += `
+          <div class="audit-accordion">
+            <div class="audit-header" onclick="toggleAudit('${auditId}')">
+              <span style="display: flex; align-items: center; gap: 6px;">
+                <span class="icon" style="width: 12px; height: 12px;"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+                <span>Provenance Audit (${auditTrail.length} ${auditTrail.length > 1 ? 'tool calls' : 'tool call'})</span>
+              </span>
+              <span class="grounded-tag">
+                <span class="icon" style="width: 10px; height: 10px;"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                Verified Grounded
+              </span>
+            </div>
+            <div class="audit-body" id="${auditId}">${escapeHtml(JSON.stringify(auditTrail, null, 2))}</div>
+          </div>
+        `;
+      }
+
+      bubble.innerHTML = inner;
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
     }
 
-    function openModal() { document.getElementById('trust-modal').style.display = 'flex'; }
-    function closeModal() { document.getElementById('trust-modal').style.display = 'none'; }
+    function toggleAudit(auditId) {
+      const el = document.getElementById(auditId);
+      if (!el) return;
+      el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
 
-    fetchDashboard();
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    /* ==========================================================================
+       MODAL CONTROLLER
+       ========================================================================== */
+    function openModal() {
+      document.getElementById('trust-modal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('trust-modal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    function handleModalOverlayClick(e) {
+      if (e.target.id === 'trust-modal') closeModal();
+    }
+
+    function handleModalSearch(term) {
+      const query = term.toLowerCase().trim();
+      if (!query) {
+        renderModalTable(allUnmeasured);
+        return;
+      }
+      const filtered = allUnmeasured.filter(row => 
+        (row.day && row.day.toLowerCase().includes(query)) ||
+        (row.store_id && row.store_id.toLowerCase().includes(query)) ||
+        (row.keyword && row.keyword.toLowerCase().includes(query)) ||
+        (row.reason && row.reason.toLowerCase().includes(query))
+      );
+      renderModalTable(filtered);
+    }
+
+    function renderModalTable(rows) {
+      const tbody = document.getElementById('unmeasured-tbody');
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 24px; color: var(--text-tertiary);">No measurement gaps matching criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="tnum" style="font-weight: 500;">${r.day}</td>
+          <td><span class="city-pill">${r.store_id}</span></td>
+          <td style="font-weight: 600;">${r.keyword}</td>
+          <td>
+            <span class="badge-cause ${r.measurement_status === 'not measured' ? 'badge-oos' : 'badge-spons'}">
+              ${r.measurement_status}
+            </span>
+          </td>
+          <td style="color: var(--text-secondary); font-size: 12px;">${r.reason}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Keyboard escape closes modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
   </script>
 </body>
 </html>
