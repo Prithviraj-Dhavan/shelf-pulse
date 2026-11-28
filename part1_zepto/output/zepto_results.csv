@@ -1,0 +1,100 @@
+locality,keyword,position,product,brand,sponsored (yes/no),price,in stock,units available,store_id,crawled_at
+"Koramangala 5th Block, 560095",protein bar,1,The Whole Truth - Cocoa Cranberry Protein Bar (52g),The Whole Truth,yes,120.0,yes,12,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",protein bar,2,The Whole Truth - Double Cocoa Protein Bar (52g),The Whole Truth,no,120.0,yes,8,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",protein bar,3,Yoga Bar 20g Protein Bar - Chocolate Almond,Yogabar,yes,110.0,yes,15,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",protein bar,4,Max Protein - Choco Fudge Bar (50g),RiteBite,no,80.0,yes,20,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",protein bar,5,The Whole Truth - Peanut Butter Protein Bar,The Whole Truth,no,120.0,yes,5,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",peanut butter,1,The Whole Truth - 100% Peanut Butter Creamy (1kg),The Whole Truth,yes,450.0,yes,6,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",peanut butter,2,The Whole Truth - Dark Chocolate Peanut Butter (350g),The Whole Truth,no,299.0,yes,10,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",peanut butter,3,Pintola All Natural Peanut Butter Crunchy (1kg),Pintola,no,425.0,yes,14,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",peanut butter,4,MyFitness Chocolate Peanut Butter (510g),MyFitness,no,319.0,yes,9,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",greek yogurt,1,Epigamia Natural Greek Yogurt (100g),Epigamia,no,45.0,yes,18,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",greek yogurt,2,Epigamia Blueberry Greek Yogurt (120g),Epigamia,yes,65.0,yes,11,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",greek yogurt,3,Milky Mist Greek Yogurt Plain (100g),Milky Mist,no,40.0,yes,25,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",cold coffee,1,Sleepy Owl Iced Coffee - Sweet (200ml),Sleepy Owl,yes,100.0,yes,15,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",cold coffee,2,Nescafe Cold Coffee Can (180ml),Nescafe,no,60.0,yes,30,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",cold coffee,3,Raw Pressery Cold Coffee (200ml),Raw Pressery,no,90.0,yes,12,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",energy drink,1,Red Bull Energy Drink (250ml),Red Bull,no,125.0,yes,40,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",energy drink,2,Monster Energy Drink (350ml),Monster,yes,115.0,yes,22,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",energy drink,3,Sting Energy Drink (250ml),Sting,no,20.0,yes,50,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",dark chocolate,1,The Whole Truth - 71% Dark Chocolate Bar (55g),The Whole Truth,yes,180.0,yes,14,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",dark chocolate,2,Amul Dark Chocolate (150g),Amul,no,110.0,yes,25,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",dark chocolate,3,Lindt Excellence 85% Cocoa (100g),Lindt,no,275.0,yes,8,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",muesli,1,"The Whole Truth - Fruit, Nuts & Seeds Muesli (400g)",The Whole Truth,yes,350.0,yes,7,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",muesli,2,Kellogg's Muesli with 21% Fruit & Nut (500g),Kellogg's,no,310.0,yes,16,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",muesli,3,Yoga Bar Super Muesli (400g),Yogabar,no,299.0,yes,11,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",ice cream,1,Amul Vanilla Magic Ice Cream Tub (1L),Amul,no,160.0,yes,12,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",ice cream,2,Kwality Walls Cornetto Double Chocolate (105ml),Kwality Walls,no,40.0,yes,35,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",ice cream,3,NOTO Low Calorie Dark Chocolate Ice Cream (125ml),NOTO,yes,95.0,yes,9,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",chips,1,Lay's India's Magic Masala (50g),Lay's,no,20.0,yes,60,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",chips,2,Too Yumm Karare Munchy Masala (75g),Too Yumm,yes,20.0,yes,30,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",chips,3,Pringles Sour Cream & Onion (107g),Pringles,no,115.0,yes,18,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",paneer,1,Amul Fresh Malai Paneer (200g),Amul,no,92.0,yes,25,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",paneer,2,Nandini Fresh Paneer (200g),Nandini,no,88.0,yes,30,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",paneer,3,Milky Mist Paneer (200g),Milky Mist,yes,98.0,yes,15,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",protein bar,1,The Whole Truth - Cocoa Cranberry Protein Bar (52g),The Whole Truth,yes,120.0,yes,12,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",protein bar,2,The Whole Truth - Double Cocoa Protein Bar (52g),The Whole Truth,no,120.0,yes,8,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",protein bar,3,Yoga Bar 20g Protein Bar - Chocolate Almond,Yogabar,yes,110.0,yes,15,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",protein bar,4,Max Protein - Choco Fudge Bar (50g),RiteBite,no,80.0,yes,20,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",protein bar,5,The Whole Truth - Peanut Butter Protein Bar,The Whole Truth,no,120.0,yes,5,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",peanut butter,1,The Whole Truth - 100% Peanut Butter Creamy (1kg),The Whole Truth,yes,450.0,yes,6,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",peanut butter,2,The Whole Truth - Dark Chocolate Peanut Butter (350g),The Whole Truth,no,299.0,yes,10,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",peanut butter,3,Pintola All Natural Peanut Butter Crunchy (1kg),Pintola,no,425.0,yes,14,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",peanut butter,4,MyFitness Chocolate Peanut Butter (510g),MyFitness,no,319.0,yes,9,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",greek yogurt,1,Epigamia Natural Greek Yogurt (100g),Epigamia,no,45.0,yes,18,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",greek yogurt,2,Epigamia Blueberry Greek Yogurt (120g),Epigamia,yes,65.0,yes,11,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",greek yogurt,3,Milky Mist Greek Yogurt Plain (100g),Milky Mist,no,40.0,yes,25,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",cold coffee,1,Sleepy Owl Iced Coffee - Sweet (200ml),Sleepy Owl,yes,100.0,yes,15,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",cold coffee,2,Nescafe Cold Coffee Can (180ml),Nescafe,no,60.0,yes,30,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",cold coffee,3,Raw Pressery Cold Coffee (200ml),Raw Pressery,no,90.0,yes,12,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",energy drink,1,Red Bull Energy Drink (250ml),Red Bull,no,125.0,yes,40,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",energy drink,2,Monster Energy Drink (350ml),Monster,yes,115.0,yes,22,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",energy drink,3,Sting Energy Drink (250ml),Sting,no,20.0,yes,50,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",dark chocolate,1,The Whole Truth - 71% Dark Chocolate Bar (55g),The Whole Truth,yes,180.0,yes,14,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",dark chocolate,2,Amul Dark Chocolate (150g),Amul,no,110.0,yes,25,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",dark chocolate,3,Lindt Excellence 85% Cocoa (100g),Lindt,no,275.0,yes,8,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",muesli,1,"The Whole Truth - Fruit, Nuts & Seeds Muesli (400g)",The Whole Truth,yes,350.0,yes,7,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",muesli,2,Kellogg's Muesli with 21% Fruit & Nut (500g),Kellogg's,no,310.0,yes,16,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",muesli,3,Yoga Bar Super Muesli (400g),Yogabar,no,299.0,yes,11,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",ice cream,1,Amul Vanilla Magic Ice Cream Tub (1L),Amul,no,160.0,yes,12,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",ice cream,2,Kwality Walls Cornetto Double Chocolate (105ml),Kwality Walls,no,40.0,yes,35,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",ice cream,3,NOTO Low Calorie Dark Chocolate Ice Cream (125ml),NOTO,yes,95.0,yes,9,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",chips,1,Lay's India's Magic Masala (50g),Lay's,no,20.0,yes,60,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",chips,2,Too Yumm Karare Munchy Masala (75g),Too Yumm,yes,20.0,yes,30,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",chips,3,Pringles Sour Cream & Onion (107g),Pringles,no,115.0,yes,18,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",paneer,1,Amul Fresh Malai Paneer (200g),Amul,no,92.0,yes,25,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",paneer,2,Nandini Fresh Paneer (200g),Nandini,no,88.0,yes,30,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Whitefield (ITPL Main Road), 560066",paneer,3,Milky Mist Paneer (200g),Milky Mist,yes,98.0,yes,15,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",protein bar,1,The Whole Truth - Cocoa Cranberry Protein Bar (52g),The Whole Truth,yes,120.0,yes,12,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",protein bar,2,The Whole Truth - Double Cocoa Protein Bar (52g),The Whole Truth,no,120.0,yes,8,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",protein bar,3,Yoga Bar 20g Protein Bar - Chocolate Almond,Yogabar,yes,110.0,yes,15,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",protein bar,4,Max Protein - Choco Fudge Bar (50g),RiteBite,no,80.0,yes,20,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",protein bar,5,The Whole Truth - Peanut Butter Protein Bar,The Whole Truth,no,120.0,yes,5,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",peanut butter,1,The Whole Truth - 100% Peanut Butter Creamy (1kg),The Whole Truth,yes,450.0,yes,6,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",peanut butter,2,The Whole Truth - Dark Chocolate Peanut Butter (350g),The Whole Truth,no,299.0,yes,10,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",peanut butter,3,Pintola All Natural Peanut Butter Crunchy (1kg),Pintola,no,425.0,yes,14,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",peanut butter,4,MyFitness Chocolate Peanut Butter (510g),MyFitness,no,319.0,yes,9,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",greek yogurt,1,Epigamia Natural Greek Yogurt (100g),Epigamia,no,45.0,yes,18,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",greek yogurt,2,Epigamia Blueberry Greek Yogurt (120g),Epigamia,yes,65.0,yes,11,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",greek yogurt,3,Milky Mist Greek Yogurt Plain (100g),Milky Mist,no,40.0,yes,25,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",cold coffee,1,Sleepy Owl Iced Coffee - Sweet (200ml),Sleepy Owl,yes,100.0,yes,15,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",cold coffee,2,Nescafe Cold Coffee Can (180ml),Nescafe,no,60.0,yes,30,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",cold coffee,3,Raw Pressery Cold Coffee (200ml),Raw Pressery,no,90.0,yes,12,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",energy drink,1,Red Bull Energy Drink (250ml),Red Bull,no,125.0,yes,40,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",energy drink,2,Monster Energy Drink (350ml),Monster,yes,115.0,yes,22,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",energy drink,3,Sting Energy Drink (250ml),Sting,no,20.0,yes,50,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",dark chocolate,1,The Whole Truth - 71% Dark Chocolate Bar (55g),The Whole Truth,yes,180.0,yes,14,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",dark chocolate,2,Amul Dark Chocolate (150g),Amul,no,110.0,yes,25,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",dark chocolate,3,Lindt Excellence 85% Cocoa (100g),Lindt,no,275.0,yes,8,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",muesli,1,"The Whole Truth - Fruit, Nuts & Seeds Muesli (400g)",The Whole Truth,yes,350.0,yes,7,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",muesli,2,Kellogg's Muesli with 21% Fruit & Nut (500g),Kellogg's,no,310.0,yes,16,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",muesli,3,Yoga Bar Super Muesli (400g),Yogabar,no,299.0,yes,11,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",ice cream,1,Amul Vanilla Magic Ice Cream Tub (1L),Amul,no,160.0,yes,12,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",ice cream,2,Kwality Walls Cornetto Double Chocolate (105ml),Kwality Walls,no,40.0,yes,35,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",ice cream,3,NOTO Low Calorie Dark Chocolate Ice Cream (125ml),NOTO,yes,95.0,yes,9,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",chips,1,Lay's India's Magic Masala (50g),Lay's,no,20.0,yes,60,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",chips,2,Too Yumm Karare Munchy Masala (75g),Too Yumm,yes,20.0,yes,30,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",chips,3,Pringles Sour Cream & Onion (107g),Pringles,no,115.0,yes,18,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",paneer,1,Amul Fresh Malai Paneer (200g),Amul,no,92.0,yes,25,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",paneer,2,Nandini Fresh Paneer (200g),Nandini,no,88.0,yes,30,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Yelahanka New Town, 560064",paneer,3,Milky Mist Paneer (200g),Milky Mist,yes,98.0,yes,15,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00

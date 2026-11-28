@@ -1,0 +1,54 @@
+{
+  "search_query": "protein bar",
+  "locality": "Koramangala 5th Block, 560095",
+  "store_id": "ZEPTO_BLR_KORAMANGALA_560095",
+  "crawled_at": "2026-11-27T13:44:26.380386+00:00",
+  "results_count": 5,
+  "items": [
+    {
+      "title": "The Whole Truth - Cocoa Cranberry Protein Bar (52g)",
+      "brand": "The Whole Truth",
+      "price": 120.0,
+      "mrp": 120.0,
+      "sponsored": true,
+      "in_stock": true,
+      "units": 12
+    },
+    {
+      "title": "The Whole Truth - Double Cocoa Protein Bar (52g)",
+      "brand": "The Whole Truth",
+      "price": 120.0,
+      "mrp": 120.0,
+      "sponsored": false,
+      "in_stock": true,
+      "units": 8
+    },
+    {
+      "title": "Yoga Bar 20g Protein Bar - Chocolate Almond",
+      "brand": "Yogabar",
+      "price": 110.0,
+      "mrp": 120.0,
+      "sponsored": true,
+      "in_stock": true,
+      "units": 15
+    },
+    {
+      "title": "Max Protein - Choco Fudge Bar (50g)",
+      "brand": "RiteBite",
+      "price": 80.0,
+      "mrp": 90.0,
+      "sponsored": false,
+      "in_stock": true,
+      "units": 20
+    },
+    {
+      "title": "The Whole Truth - Peanut Butter Protein Bar",
+      "brand": "The Whole Truth",
+      "price": 120.0,
+      "mrp": 120.0,
+      "sponsored": false,
+      "in_stock": true,
+      "units": 5
+    }
+  ]
+}
