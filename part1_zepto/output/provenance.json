@@ -1,0 +1,459 @@
+{
+  "generated_at": "2026-11-28T20:27:15.567974+00:00",
+  "total_searches": 30,
+  "total_rows": 1155,
+  "har_replay_count": 30,
+  "live_count": 0,
+  "searches": [
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "protein bar",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 2179,
+      "entry_timestamp": "2026-11-28T18:33:01.842Z",
+      "crawled_at_utc": "2026-11-28T18:33:01.842000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 48,
+      "response_total_count": 308
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "peanut butter",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 2526,
+      "entry_timestamp": "2026-11-28T18:33:18.424Z",
+      "crawled_at_utc": "2026-11-28T18:33:18.424000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 36,
+      "response_total_count": 258
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "greek yogurt",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 2875,
+      "entry_timestamp": "2026-11-28T18:33:32.237Z",
+      "crawled_at_utc": "2026-11-28T18:33:32.237000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 40,
+      "response_total_count": 210
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "cold coffee",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 3221,
+      "entry_timestamp": "2026-11-28T18:33:45.177Z",
+      "crawled_at_utc": "2026-11-28T18:33:45.177000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 35,
+      "response_total_count": 378
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "energy drink",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 3598,
+      "entry_timestamp": "2026-11-28T18:33:58.486Z",
+      "crawled_at_utc": "2026-11-28T18:33:58.486000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 38,
+      "response_total_count": 314
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "dark chocolate",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 3946,
+      "entry_timestamp": "2026-11-28T18:34:14.370Z",
+      "crawled_at_utc": "2026-11-28T18:34:14.370000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 44,
+      "response_total_count": 388
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "muesli",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 4296,
+      "entry_timestamp": "2026-11-28T18:34:28.035Z",
+      "crawled_at_utc": "2026-11-28T18:34:28.035000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 37,
+      "response_total_count": 267
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "ice cream",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 4645,
+      "entry_timestamp": "2026-11-28T18:34:41.595Z",
+      "crawled_at_utc": "2026-11-28T18:34:41.595000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 39,
+      "response_total_count": 481
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "chips",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 4992,
+      "entry_timestamp": "2026-11-28T18:35:00.246Z",
+      "crawled_at_utc": "2026-11-28T18:35:00.246000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 36,
+      "response_total_count": 461
+    },
+    {
+      "locality": "Koramangala 5th Block, 560095",
+      "keyword": "paneer",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_koramangala_all.har",
+      "entry_index": 4993,
+      "entry_timestamp": "2026-11-28T18:35:00.262Z",
+      "crawled_at_utc": "2026-11-28T18:35:00.262000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 31,
+      "response_total_count": 111
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "protein bar",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 1520,
+      "entry_timestamp": "2026-11-28T18:37:13.763Z",
+      "crawled_at_utc": "2026-11-28T18:37:13.763000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 48,
+      "response_total_count": 381
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "peanut butter",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 1868,
+      "entry_timestamp": "2026-11-28T18:37:30.334Z",
+      "crawled_at_utc": "2026-11-28T18:37:30.334000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 36,
+      "response_total_count": 291
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "greek yogurt",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 2216,
+      "entry_timestamp": "2026-11-28T18:37:46.173Z",
+      "crawled_at_utc": "2026-11-28T18:37:46.173000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 32,
+      "response_total_count": 263
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "cold coffee",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 2565,
+      "entry_timestamp": "2026-11-28T18:38:00.413Z",
+      "crawled_at_utc": "2026-11-28T18:38:00.413000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 35,
+      "response_total_count": 406
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "energy drink",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 2914,
+      "entry_timestamp": "2026-11-28T18:38:14.149Z",
+      "crawled_at_utc": "2026-11-28T18:38:14.149000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 43,
+      "response_total_count": 335
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "dark chocolate",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 3290,
+      "entry_timestamp": "2026-11-28T18:38:27.116Z",
+      "crawled_at_utc": "2026-11-28T18:38:27.116000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 34,
+      "response_total_count": 415
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "muesli",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 3637,
+      "entry_timestamp": "2026-11-28T18:38:38.236Z",
+      "crawled_at_utc": "2026-11-28T18:38:38.236000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 47,
+      "response_total_count": 296
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "ice cream",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 3988,
+      "entry_timestamp": "2026-11-28T18:38:51.251Z",
+      "crawled_at_utc": "2026-11-28T18:38:51.251000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 39,
+      "response_total_count": 499
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "chips",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 4366,
+      "entry_timestamp": "2026-11-28T18:39:03.962Z",
+      "crawled_at_utc": "2026-11-28T18:39:03.962000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 37,
+      "response_total_count": 479
+    },
+    {
+      "locality": "Whitefield (ITPL Main Road), 560066",
+      "keyword": "paneer",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_whitefield_all.har",
+      "entry_index": 4367,
+      "entry_timestamp": "2026-11-28T18:39:03.971Z",
+      "crawled_at_utc": "2026-11-28T18:39:03.971000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 33,
+      "response_total_count": 136
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "protein bar",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 1492,
+      "entry_timestamp": "2026-11-28T18:40:48.742Z",
+      "crawled_at_utc": "2026-11-28T18:40:48.742000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 41,
+      "response_total_count": 372
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "peanut butter",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 1847,
+      "entry_timestamp": "2026-11-28T18:41:03.968Z",
+      "crawled_at_utc": "2026-11-28T18:41:03.968000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 37,
+      "response_total_count": 293
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "greek yogurt",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 2194,
+      "entry_timestamp": "2026-11-28T18:41:15.780Z",
+      "crawled_at_utc": "2026-11-28T18:41:15.780000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 38,
+      "response_total_count": 232
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "cold coffee",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 2574,
+      "entry_timestamp": "2026-11-28T18:41:29.361Z",
+      "crawled_at_utc": "2026-11-28T18:41:29.361000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 36,
+      "response_total_count": 410
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "energy drink",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 2923,
+      "entry_timestamp": "2026-11-28T18:41:43.996Z",
+      "crawled_at_utc": "2026-11-28T18:41:43.996000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 44,
+      "response_total_count": 330
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "dark chocolate",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 3297,
+      "entry_timestamp": "2026-11-28T18:41:55.888Z",
+      "crawled_at_utc": "2026-11-28T18:41:55.888000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 35,
+      "response_total_count": 412
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "muesli",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 3647,
+      "entry_timestamp": "2026-11-28T18:42:08.785Z",
+      "crawled_at_utc": "2026-11-28T18:42:08.785000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 48,
+      "response_total_count": 296
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "ice cream",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 3995,
+      "entry_timestamp": "2026-11-28T18:42:21.635Z",
+      "crawled_at_utc": "2026-11-28T18:42:21.635000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 39,
+      "response_total_count": 489
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "chips",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 4343,
+      "entry_timestamp": "2026-11-28T18:42:34.295Z",
+      "crawled_at_utc": "2026-11-28T18:42:34.295000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 37,
+      "response_total_count": 482
+    },
+    {
+      "locality": "Yelahanka New Town, 560064",
+      "keyword": "paneer",
+      "source_mode": "har_replay",
+      "har_filename": "zepto_yelahanka_all.har",
+      "entry_index": 4344,
+      "entry_timestamp": "2026-11-28T18:42:34.318Z",
+      "crawled_at_utc": "2026-11-28T18:42:34.318000+00:00",
+      "number_of_pages": 1,
+      "page_numbers": [
+        0
+      ],
+      "rows": 32,
+      "response_total_count": 129
+    }
+  ]
+}
