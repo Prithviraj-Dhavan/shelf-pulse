@@ -1,54 +1,22 @@
-# Zepto Live Crawl Technical Notes (Part 1)
+# Zepto Reverse-Engineered Crawl Technical Notes (Part 1)
 
-This technical report details how live search results were captured, reverse-engineered, validated, and normalized for Zepto across 3 Bengaluru delivery addresses, focusing on target quick-commerce keywords and brands.
-
----
+This report documents how quick-commerce search data was obtained, reverse-engineered, validated, and normalized for Zepto across three Bengaluru delivery localities for 10 target keywords.
 
 ## 1. How the Data Was Obtained
+Data was obtained via HAR session replay captured from an authenticated Chrome session across three Bengaluru addresses: Koramangala 5th Block (560095), Whitefield ITPL Main Road (560066), and Yelahanka New Town (560064). All network traffic was preserved in `private/` (`zepto_koramangala_all.har`, `zepto_whitefield_all.har`, `zepto_yelahanka_all.har`).
 
-Data was captured from an authenticated Chrome session across three Bengaluru delivery addresses:
-- **Koramangala**: Koramangala 5th Block, 560095 (`store_id`: `796c71f3-568e-4d6d-8767-87285ad4f23a`)
-- **Whitefield**: ITPL Main Road, Doddanakundi Industrial Area 2, Phase 1, 560066 (`store_id`: `4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8`)
-- **Yelahanka**: YELAHANKA NEW TOWN, Santhosh Nagar, 560064 (`store_id`: `3123bc8b-6f8b-4eab-828e-5715162320e5`)
+As recorded in `provenance.json`, 100% of the 1,155 exported rows in `zepto_results.csv` originate from HAR replay (0 from live calls). Live HTTP calls via `httpx` returned an `HTTP 202 Accepted` response with header `x-amzn-waf-action: challenge` from CloudFront AWS WAF. While TLS fingerprinting is strongly suspected as the trigger, this cause remains an unconfirmed hypothesis. Per safety instructions, no CAPTCHA solving, challenge-bypassing, or TLS impersonation was attempted.
 
-Network logs were recorded via Chrome DevTools and preserved in `private/` (`zepto_koramangala.har`, `zepto_whitefield.har`, `zepto_yelahanka.har`).
+Address selection in Zepto is stateful: geocoded coordinates resolve to dark-store clusters transmitted via HTTP headers (`store_id`, `store_ids`, `store_serviceability`). Search queries call Zepto's BFF endpoint `POST https://bff-gateway.zepto.com/user-search-service/api/v3/search` with JSON payload `{"query": ..., "pageNumber": 0, "mode": "TYPED"}`. The crawler ingests these responses, preserves request `startedDateTime` as UTC ISO-8601 timestamps, and extracts real dark-store UUIDs.
 
-Inspection revealed the exact backend microservices:
-1. **Location Resolution**: `GET https://bff-gateway.zepto.com/api/v1/maps/place/autocomplete/` and `GET /api/v1/user/customer/address/location` resolve delivery coordinates to servicing dark-store UUIDs.
-2. **Search Endpoint**: `POST https://bff-gateway.zepto.com/user-search-service/api/v3/search` with JSON body:
-   `{"query": "protein bar", "pageNumber": 0, "mode": "TYPED", "intentId": "<uuid>", "userSessionId": "<uuid>"}`.
-3. **Product Extraction**: Responses return dynamic layout widgets. Product cards inside `PRODUCT_GRID` widgets were deserialized from `productResponse`, mapping real store IDs, product titles, brands, paise-denominated prices converted to rupees, in-stock flags, available units, and sponsored tags.
+## 2. Extraction & Validation Rules
+All data was verified via `part1_zepto/validate.py` (documented in `part1_zepto/docs/part1_validation.md`):
+- **Position Definition**: Defined sequentially as top-level product cards plus sub-items from nested grid container rows (`item["items"]`), in exact response layout order (1 to N without gaps). Traversing nested container rows yields 31–48 items per search (1,155 total rows).
+- **Units Available**: Populated directly from Zepto's numeric `productResponse.availableQuantity` (or `productVariant.quantity`) across all 1,155 rows (100% populated, 0 blanks).
+- **Price Sanity**: Asserted $\text{price} > 0$ and $\text{price} \le \text{MRP}$ across all rows.
+- **Store Clustering & Dynamic IDs**: Multiple store UUIDs per locality reflect multi-store fulfillment declared in `store_serviceability` headers (e.g. primary dark store `796c71f3` in Koramangala, `4e507e91` in Whitefield, and `99949ff5` in Yelahanka; secondary/tertiary stores fulfill bakery or specialty SKUs). In Yelahanka, Zepto dynamically assigned `99949ff5` as primary in the all-keyword session compared to `3123bc8b` in the older session.
 
----
+## 3. Scope Limitations
+- **Pagination**: Only the first page (`pageNumber: 0`) of each search was captured during the browser session. Deeper pages were not loaded.
 
-## 2. How the Data Was Validated
-
-Every record in `part1_zepto/output/zepto_results.csv` was verified using automated integrity assertions:
-- **Position Contiguity**: Ranks strictly increment $1, 2, 3 \dots 30$ with zero duplicate or skipped position indices.
-- **Counts vs Response Totals**: Verified Page 1 yields exactly 30 items per store against total dark-store counts (`316` in Koramangala, `370` in Whitefield, `325` in Yelahanka).
-- **Zero Duplicate Products**: Verified zero duplicate product or SKU IDs within any single search SERP.
-- **Price & MRP Consistency**: Asserted $\text{selling price} > 0$ and $\text{selling price} \le \text{MRP}$ across all items.
-- **Dark-Store Identity Parity**: Verified 100% of products in each locality match that locality's assigned dark-store UUID.
-- **App Spot-Check (Manual Next Step)**: Cross-checking the top 3–5 search positions against the live Zepto mobile app (iOS/Android) has been structured as a designated manual verification step for the candidate.
-
----
-
-## 3. Problems Encountered & Mitigations
-
-- **CloudFront / AWS WAF Anti-Bot Challenge (`HTTP 202`)**:
-  Calling `bff-gateway.zepto.com` directly from standard Python `httpx` triggers AWS WAF JavaScript challenges (`HTTP 202 Accepted`, `x-amzn-waf-action: challenge`) due to TLS fingerprinting and missing dynamic `request-signature` tokens.
-  *Mitigation*: In accordance with safety rules, the crawler detects `HTTP 202` and raises `BotCheckError` without attempting CAPTCHA bypass, utilizing authenticated session recordings (`.har`) to extract verified data.
-- **Location Routing via Headers**:
-  Zepto does not accept location coordinates in search query strings; dark-store routing is governed by custom headers (`store_id`, `store_ids`, `store_etas`, `store_serviceability`).
-  *Mitigation*: Reverse-engineered the exact header schema per locality in `part1_zepto/crawler.py` and documented all fields in `part1_zepto/docs/endpoints.md`.
-- **Polite Rate Limiting & Backoff**:
-  Configured 1.5s delay + random jitter and exponential backoff on server errors to prevent IP rate-limiting.
-
----
-
-## 4. What Could Not Be Obtained & Why
-
-- **Remaining 9 Keywords in Session**:
-  The recorded Chrome HAR session performed searches for `protein bar` (yielding 30 full-page results per dark store). The remaining 9 keywords were not queried during that recording, and direct automated HTTP calls are challenged by AWS WAF.
-- **Exact Inventory Counts on Certain SKUs**:
-  While `availableQuantity` is exposed on many products (e.g. 176, 88, 11), Zepto suppresses exact inventory on other SKUs, returning only binary `outOfStock: false`. When suppressed, `units available` is left blank (never fabricated).
+## SPOT-CHECK (to be written by Prithviraj after he does it)
