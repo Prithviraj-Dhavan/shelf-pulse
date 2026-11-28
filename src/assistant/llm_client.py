@@ -99,10 +99,11 @@ class LLMAdapter:
             return ("QuickShelf data does not track ad spend or financial budgets. It measures sponsored and organic "
                     "search visibility across dark stores. For ad spend, please consult your quick-commerce ads console.")
 
-        # Sales volume / revenue / GMV / units
-        if any(w in q for w in ["sales", "revenue", "gmv", "units sold", "units of", "sell", "sold", "how many did we sell", "conversion rate", "orders"]):
-            return ("QuickShelf tracks top-of-funnel search visibility (positions 1-8) and stock availability. "
-                    "It does not track bottom-of-funnel sales transactions, GMV, or unit order volumes.")
+        # Sales volume / revenue / GMV / units (excluding product catalog questions like 'what products do we sell')
+        if not any(phrase in q for phrase in ["what do we sell", "what products do we sell", "what items do we sell", "which products do we sell"]):
+            if any(w in q for w in ["sales", "revenue", "gmv", "units sold", "units of", "how many did we sell", "how many were sold", "units", "conversion rate", "orders"]):
+                return ("QuickShelf tracks top-of-funnel search visibility (positions 1-8) and stock availability. "
+                        "It does not track bottom-of-funnel sales transactions, GMV, or unit order volumes.")
 
         # Out-of-range dates
         if re.search(r"\b202[0-5]\b|\b202[7-9]\b", q) or re.search(r"\b2026-(?!11-(?:0[1-9]|1[0-4]))\d{2}-\d{2}\b", q):
