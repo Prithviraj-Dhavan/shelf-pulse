@@ -1,6 +1,6 @@
 # Zepto Reverse-Engineered API Endpoints & Protocol Specification
 
-This document records the exact HTTP endpoints, headers, JSON payload structures, pagination rules, and dark-store routing mechanics discovered from real Chrome DevTools HAR session recordings (`private/zepto_koramangala.har`, `private/zepto_whitefield.har`, `private/zepto_yelahanka.har`).
+This document records the exact HTTP endpoints, headers, JSON payload structures, pagination rules, and dark-store routing mechanics discovered from real Chrome DevTools HAR session recordings (`private/zepto_koramangala_all.har`, `private/zepto_whitefield_all.har`, `private/zepto_yelahanka_all.har`).
 
 All field names and schemas are quoted directly from the real platform payloads.
 
