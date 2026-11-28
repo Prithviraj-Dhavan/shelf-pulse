@@ -666,6 +666,10 @@
         const editionBar = document.getElementById('edition-live-bar');
         const assistantGreeting = document.getElementById('assistant-response');
 
+        // Natural Time-of-Day Brackets:
+        // Morning: 04:00 AM – 11:59 AM
+        // Afternoon: 12:00 PM – 04:59 PM
+        // Evening: 05:00 PM – 03:59 AM
         let periodName = 'Morning';
         let greeting = 'Good morning';
         let subGreeting = 'morning';
@@ -673,15 +677,20 @@
         if (hour >= 12 && hour < 17) {
           periodName = 'Afternoon';
           greeting = 'Good afternoon';
-          subGreeting = 'midday';
-        } else if (hour >= 17 || hour < 5) {
+          subGreeting = 'afternoon';
+        } else if (hour >= 17 || hour < 4) {
           periodName = 'Evening';
           greeting = 'Good evening';
-          subGreeting = 'closing';
+          subGreeting = 'evening';
+        } else {
+          periodName = 'Morning';
+          greeting = 'Good morning';
+          subGreeting = 'morning';
         }
 
         if (briefEyebrow) briefEyebrow.textContent = `Peakfuel ${periodName} Brief`;
         if (briefMainTitle) briefMainTitle.textContent = `The ${periodName} Dispatch`;
+        document.title = `The ${periodName} Dispatch — Peakfuel ${periodName} Brief`;
         if (briefSubtitle) {
           briefSubtitle.textContent = `Daily ${subGreeting} shelf visibility, competitive slot capture, and dark-store inventory intelligence across 1,848 monitored cells.`;
         }
