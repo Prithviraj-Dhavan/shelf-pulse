@@ -11,6 +11,30 @@ from src.assistant.tools import TOOL_DEFINITIONS, ToolExecutor
 
 logger = logging.getLogger("llm_client")
 
+def _load_dotenv():
+    """Auto-load .env file if present in project root without external dependencies."""
+    candidate_paths = [
+        os.path.join(os.getcwd(), ".env"),
+        os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), ".env"),
+        ".env"
+    ]
+    for env_path in candidate_paths:
+        if os.path.exists(env_path):
+            try:
+                with open(env_path, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line and not line.startswith("#") and "=" in line:
+                            k, v = line.split("=", 1)
+                            k, v = k.strip(), v.strip().strip('"').strip("'")
+                            if k not in os.environ:
+                                os.environ[k] = v
+                break
+            except Exception:
+                pass
+
+_load_dotenv()
+
 class LLMAdapter:
     def __init__(self, db_path: str = "data/quickshelf.db"):
         self.provider = os.environ.get("LLM_PROVIDER", "").lower()
@@ -40,7 +64,7 @@ class LLMAdapter:
 
         if not self.model:
             if self.provider == "groq":
-                self.model = "llama-3.3-70b-versatile"
+                self.model = "openai/gpt-oss-120b"
             elif self.provider == "gemini":
                 self.model = "gemini-2.5-flash"
             elif self.provider == "openai":
@@ -515,7 +539,7 @@ class LLMAdapter:
         }
 
     def _call_groq(self, query: str) -> Dict[str, Any]:
-        """Execute ultra-fast tool-calling with Groq API (e.g. LLaMA 3.3 70B)."""
+        """Execute ultra-fast tool-calling with Groq API (e.g. gpt-oss-120b / LLaMA)."""
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -528,44 +552,37 @@ class LLMAdapter:
         ]
 
         tool_calls_record = []
-        with httpx.Client(timeout=25.0) as client:
-            payload = {
-                "model": self.model or "llama-3.3-70b-versatile",
-                "messages": messages,
-                "tools": tools,
-                "temperature": 0.0,
-                "max_tokens": 1024
-            }
-            r = client.post(url, json=payload, headers=headers)
-            r.raise_for_status()
-            data = r.json()
-            choice = data["choices"][0]["message"]
+        final_text = ""
 
-            if choice.get("tool_calls"):
-                t_call = choice["tool_calls"][0]
-                fn_name = t_call["function"]["name"]
-                fn_args = json.loads(t_call["function"]["arguments"] or "{}")
-
-                tool_result = self.executor.execute(fn_name, fn_args)
-                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
-
-                messages.append(choice)
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": t_call["id"],
-                    "content": json.dumps(tool_result)
-                })
-
-                r2 = client.post(url, json={
-                    "model": self.model or "llama-3.3-70b-versatile",
+        with httpx.Client(timeout=30.0) as client:
+            for turn in range(4):
+                payload = {
+                    "model": self.model or "openai/gpt-oss-120b",
                     "messages": messages,
+                    "tools": tools,
                     "temperature": 0.0,
                     "max_tokens": 1024
-                }, headers=headers)
-                r2.raise_for_status()
-                final_text = r2.json()["choices"][0]["message"]["content"]
-            else:
-                final_text = choice.get("content", "")
+                }
+                r = client.post(url, json=payload, headers=headers)
+                r.raise_for_status()
+                data = r.json()
+                msg = data["choices"][0]["message"]
+
+                if msg.get("tool_calls"):
+                    for tc in msg["tool_calls"]:
+                        fn_name = tc["function"]["name"]
+                        fn_args = json.loads(tc["function"]["arguments"] or "{}")
+                        tool_result = self.executor.execute(fn_name, fn_args)
+                        tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+                        messages.append(msg)
+                        messages.append({
+                            "role": "tool",
+                            "tool_call_id": tc["id"],
+                            "content": json.dumps(tool_result)
+                        })
+                else:
+                    final_text = msg.get("content", "")
+                    break
 
         return {
             "answer": final_text,
