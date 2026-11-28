@@ -5,10 +5,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="web_standard" name="shell-type"/>
 <title>The Dispatch — Peakfuel Intelligence</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Offline Native System Font Stack -->
 <style>
     @layer base {
       html, body { margin: 0; padding: 0; }
@@ -17,16 +14,21 @@
       main > :last-child { margin-bottom: 0 !important; }
     }
     ::-webkit-scrollbar { display: none; }
+    /* Offline icon fallback */
+    .material-symbols-outlined {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+      text-transform: capitalize;
+    }
     .theme-transition {
       transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     }
 </style>
 <script src="/static/tailwind.min.js"></script>
-<script>
-if (!window.tailwind) {
-  document.write('<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"><\/script>');
-}
-</script>
 <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -58,9 +60,9 @@ if (!window.tailwind) {
             "amber-gold": "#F59E0B"
           },
           fontFamily: {
-            "serif": ["Newsreader", "Georgia", "serif"],
-            "sans": ["DM Sans", "sans-serif"],
-            "mono": ["JetBrains Mono", "monospace"]
+            "serif": ["Georgia", "Cambria", "'Times New Roman'", "serif"],
+            "sans": ["system-ui", "-apple-system", "BlinkMacSystemFont", "'Segoe UI'", "Roboto", "sans-serif"],
+            "mono": ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"]
           }
         }
       }
@@ -1136,8 +1138,14 @@ if (!window.tailwind) {
           assistantResponse.innerHTML = formatAssistantText(d.answer || 'Query returned empty response.');
 
           // Status Badge
-          if (d.audit_trail && d.audit_trail.length) {
-            statusBadge.textContent = d.grounded ? 'Verified Grounded' : 'Declined Scope';
+          if (d.answered_by === 'fallback') {
+            statusBadge.textContent = 'Deterministic Fallback (LLM Unavailable)';
+            statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-amber-500/10 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300 border border-amber-500/20';
+          } else if (d.answered_by === 'refusal') {
+            statusBadge.textContent = 'Refused Scope';
+            statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-terracotta/10 text-terracotta dark:bg-crimson-glow/20 dark:text-crimson-glow';
+          } else if (d.audit_trail && d.audit_trail.length) {
+            statusBadge.textContent = d.grounded ? 'LLM Verified Grounded' : 'Declined Scope';
             statusBadge.className = d.grounded
               ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-forest/10 dark:bg-emerald-accent/20 text-forest dark:text-emerald-accent'
               : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-terracotta/10 text-terracotta dark:bg-crimson-glow/20 dark:text-crimson-glow';
