@@ -14,6 +14,17 @@ def test_get_dashboard_html():
     assert "Out of Stock That Shouldn't Be" in response.text
     assert "Grounded Ask-Box" in response.text
 
+def test_get_dashboard_light_and_dark_html():
+    res_light = client.get("/light")
+    assert res_light.status_code == 200
+    assert "The Morning Dispatch" in res_light.text
+    assert "bg-linen" in res_light.text
+
+    res_dark = client.get("/dark")
+    assert res_dark.status_code == 200
+    assert "The Morning Dispatch" in res_dark.text
+    assert "dark" in res_dark.text
+
 def test_get_dashboard_api_data():
     response = client.get("/api/dashboard")
     assert response.status_code == 200

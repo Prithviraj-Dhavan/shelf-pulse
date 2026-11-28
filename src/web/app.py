@@ -36,6 +36,22 @@ def get_dashboard():
         raise HTTPException(status_code=404, detail="Dashboard index.html not found.")
     return FileResponse(str(html_file))
 
+@app.get("/light")
+def get_dashboard_light():
+    """Serve the pristine Light Mode morning brief."""
+    html_file = STATIC_DIR / "light.html"
+    if not html_file.exists():
+        raise HTTPException(status_code=404, detail="light.html not found.")
+    return FileResponse(str(html_file))
+
+@app.get("/dark")
+def get_dashboard_dark():
+    """Serve the pristine Dark Mode morning brief."""
+    html_file = STATIC_DIR / "dark.html"
+    if not html_file.exists():
+        raise HTTPException(status_code=404, detail="dark.html not found.")
+    return FileResponse(str(html_file))
+
 @app.get("/api/dashboard")
 def get_dashboard_data():
     """Consolidated endpoint delivering all 5 morning sections."""
