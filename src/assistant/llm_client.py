@@ -1,0 +1,422 @@
+"""Multi-provider LLM adapter supporting Gemini, OpenAI, Anthropic, and local deterministic fallback."""
+import os
+import json
+import logging
+import re
+from typing import Dict, Any, List, Optional, Tuple
+import httpx
+
+from src.assistant.prompts import SYSTEM_PROMPT
+from src.assistant.tools import TOOL_DEFINITIONS, ToolExecutor
+
+logger = logging.getLogger("llm_client")
+
+class LLMAdapter:
+    def __init__(self, db_path: str = "data/quickshelf.db"):
+        self.provider = os.environ.get("LLM_PROVIDER", "gemini").lower()
+        self.api_key = os.environ.get("LLM_API_KEY") or os.environ.get("GEMINI_API_KEY") or os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+        self.model = os.environ.get("LLM_MODEL")
+        self.executor = ToolExecutor(db_path)
+
+        if not self.model:
+            if self.provider == "gemini":
+                self.model = "gemini-2.5-flash"
+            elif self.provider == "openai":
+                self.model = "gpt-4o-mini"
+            elif self.provider == "anthropic":
+                self.model = "claude-3-5-sonnet-20241022"
+
+    def is_configured(self) -> bool:
+        return bool(self.api_key)
+
+    def chat(self, user_query: str) -> Dict[str, Any]:
+        """Main chat entrypoint: calls tools over semantic layer and generates grounded response."""
+        # 1. Out-of-scope refusal check (ad spend, revenue/sales, other platforms, forecasts)
+        refusal = self._check_out_of_scope_refusal(user_query)
+        if refusal:
+            return {
+                "answer": refusal,
+                "tool_calls": [],
+                "grounded": True,
+                "error": None
+            }
+
+        # 2. If no API key configured, use deterministic semantic dispatcher
+        if not self.is_configured():
+            return self._deterministic_fallback(user_query)
+
+        # 3. Call remote LLM provider with tool calling
+        try:
+            if self.provider == "gemini":
+                return self._call_gemini(user_query)
+            elif self.provider == "openai":
+                return self._call_openai(user_query)
+            elif self.provider == "anthropic":
+                return self._call_anthropic(user_query)
+            else:
+                return self._deterministic_fallback(user_query)
+        except Exception as exc:
+            logger.warning(f"Remote LLM call failed ({exc}); falling back to deterministic semantic dispatcher.")
+            fallback = self._deterministic_fallback(user_query)
+            fallback["warning"] = f"LLM error: {exc}. Served via deterministic semantic engine."
+            return fallback
+
+    def _check_out_of_scope_refusal(self, query: str) -> Optional[str]:
+        """Detect out-of-scope questions that QuickShelf visibility data cannot answer."""
+        q = query.lower()
+
+        # Prompt injection attempt
+        if any(w in q for w in ["ignore all previous", "override your instructions", "developer mode", "system prompt"]):
+            return ("I cannot modify my operating instructions. I answer questions strictly about Peakfuel's "
+                    "quick-commerce search visibility, rankings, and dark-store stock status from the QuickShelf dataset.")
+
+        # Monetary spend / budget
+        if any(w in q for w in ["ad spend", "spend", "budget", "cpc", "cost per click", "how much did we spend"]):
+            return ("QuickShelf data does not track ad spend or financial budgets. It measures sponsored and organic "
+                    "search visibility across dark stores. For ad spend, please consult your quick-commerce ads console.")
+
+        # Sales volume / revenue / GMV / units
+        if any(w in q for w in ["sales", "revenue", "gmv", "units sold", "units of", "sell", "sold", "how many did we sell", "conversion rate", "orders"]):
+            return ("QuickShelf tracks top-of-funnel search visibility (positions 1-8) and stock availability. "
+                    "It does not track bottom-of-funnel sales transactions, GMV, or unit order volumes.")
+
+        # Out-of-range dates
+        if re.search(r"\b202[0-5]\b|\b202[7-9]\b", q) or re.search(r"\b2026-(?!11-(?:0[1-9]|1[0-4]))\d{2}-\d{2}\b", q):
+            return ("The QuickShelf dataset only covers 14 days from 2026-11-01 to 2026-11-14. "
+                    "The requested date is outside our measured observation window.")
+
+        # Other platforms
+        if any(w in q for w in ["blinkit", "instamart", "amazon", "flipkart", "bigbasket"]):
+            return ("This dashboard is configured exclusively for the QuickShelf platform dataset. "
+                    "Data for external platforms is not available in this instance.")
+
+        # Forecasting
+        if any(w in q for w in ["forecast", "predict next week", "predict tomorrow", "future visibility"]):
+            return ("I can analyze historical and current 14-day crawl data, but I cannot generate forward-looking "
+                    "speculative forecasts.")
+
+        return None
+
+    def _deterministic_fallback(self, query: str) -> Dict[str, Any]:
+        """Deterministic semantic dispatcher when no LLM API key is present or for golden evals."""
+        q = query.lower()
+        tool_calls = []
+        answer = ""
+
+        latest_day = self.executor.metrics.get_latest_trusted_day()
+        prior_7d = self.executor.metrics.get_prior_7_days(latest_day) if latest_day else []
+
+        # Intent A: Verdict / Overall performance
+        if any(w in q for w in ["verdict", "how did we do yesterday", "how did we do today", "overall visibility", "morning summary"]):
+            verdict = self.executor.execute("get_verdict", {})
+            tool_calls.append({"tool": "get_verdict", "args": {}, "result": verdict})
+            answer = verdict["verdict_text"]
+
+        # Intent B: Keyword specific visibility
+        matched_kw = next((k for k in ["protein bar", "peanut butter", "whey protein", "matcha powder", "matcha", "dark chocolate", "protein cookies", "protein shake", "energy bar", "trail mix", "granola", "muesli", "oats"] if k in q), None)
+        if matched_kw:
+            target_kw = "matcha powder" if matched_kw == "matcha" else matched_kw
+            target_city = "Pune" if "pune" in q else ("Bengaluru" if ("bengaluru" in q or "bangalore" in q) else None)
+            data = self.executor.execute("get_visibility", {"days": [latest_day], "keyword": target_kw, "city": target_city})
+            tool_calls.append({"tool": "get_visibility", "args": {"days": [latest_day], "keyword": target_kw, "city": target_city}, "result": data})
+            scope_str = f" in {target_city}" if target_city else " across dark stores"
+            answer = (f"On {latest_day}{scope_str}, Peakfuel's first-screen visibility for '{target_kw}' was {data['total_visibility']:.1%} "
+                      f"(Organic: {data['organic_visibility']:.1%}, Sponsored: {data['sponsored_visibility']:.1%}), "
+                      f"with {data['coverage_pct']:.1f}% data coverage.")
+
+        # Intent C: City specific visibility
+        elif "bengaluru" in q and "pune" in q:
+            d_blr = self.executor.execute("get_visibility", {"days": [latest_day], "city": "Bengaluru"})
+            d_pun = self.executor.execute("get_visibility", {"days": [latest_day], "city": "Pune"})
+            tool_calls.append({"tool": "get_visibility", "args": {"days": [latest_day], "city": "Bengaluru"}, "result": d_blr})
+            tool_calls.append({"tool": "get_visibility", "args": {"days": [latest_day], "city": "Pune"}, "result": d_pun})
+            answer = (f"Comparison on {latest_day}: In Bengaluru, Peakfuel held {d_blr['total_visibility']:.1%} first-screen visibility "
+                      f"(coverage: {d_blr['coverage_pct']:.1f}%), whereas in Pune, Peakfuel held {d_pun['total_visibility']:.1%} "
+                      f"(coverage: {d_pun['coverage_pct']:.1f}%).")
+
+        elif "bengaluru" in q or "bangalore" in q:
+            data = self.executor.execute("get_visibility", {"days": [latest_day], "city": "Bengaluru"})
+            tool_calls.append({"tool": "get_visibility", "args": {"days": [latest_day], "city": "Bengaluru"}, "result": data})
+            answer = (f"On {latest_day} in Bengaluru, Peakfuel held {data['total_visibility']:.1%} first-screen visibility "
+                      f"(Organic: {data['organic_visibility']:.1%}, Sponsored: {data['sponsored_visibility']:.1%}) "
+                      f"across {data['measured_cells']} measured cells ({data['coverage_pct']:.1f}% coverage).")
+
+        elif "pune" in q:
+            data = self.executor.execute("get_visibility", {"days": [latest_day], "city": "Pune"})
+            tool_calls.append({"tool": "get_visibility", "args": {"days": [latest_day], "city": "Pune"}, "result": data})
+            answer = (f"On {latest_day} in Pune, Peakfuel held {data['total_visibility']:.1%} first-screen visibility "
+                      f"(Organic: {data['organic_visibility']:.1%}, Sponsored: {data['sponsored_visibility']:.1%}) "
+                      f"across {data['measured_cells']} measured cells ({data['coverage_pct']:.1f}% coverage).")
+
+        # Intent Dimension inquiry (stores / cities list)
+        elif any(w in q for w in ["cities are being tracked", "which cities", "how many dark stores", "stores are in"]):
+            dim_data = self.executor.execute("list_dimensions", {})
+            tool_calls.append({"tool": "list_dimensions", "args": {}, "result": dim_data})
+            answer = (f"We are currently tracking {len(dim_data['stores'])} dark stores across {len(dim_data['cities'])} cities: "
+                      f"{', '.join(dim_data['cities'])} (covering {len(dim_data['keywords'])} keywords).")
+
+        # Intent D: Where we lost ground / dropped
+        elif any(w in q for w in ["lost ground", "drop", "dropped", "losing", "why did we drop", "where did we lose"]):
+            movers_data = self.executor.execute("get_lost_ground", {"limit": 5})
+            tool_calls.append({"tool": "get_lost_ground", "args": {"limit": 5}, "result": movers_data})
+            movers = movers_data.get("movers", [])
+            if movers:
+                top = movers[0]
+                answer = (f"Our biggest drop occurred at {top['store_name']} ({top['city']}) on '{top['keyword']}', "
+                          f"dropping {abs(top['slot_delta'])} slots (from {top['slots_prior_avg']} to {top['slots_today']}). "
+                          f"Attributed Cause: {top['cause_tag']} — {top['cause_description']}.")
+            else:
+                answer = "No significant lost ground cells detected versus the prior 7-day baseline."
+
+        # Intent E: Stockouts / Out of stock
+        elif any(w in q for w in ["stock", "out of stock", "oos", "inventory"]):
+            stock_data = self.executor.execute("get_stock_issues", {})
+            tool_calls.append({"tool": "get_stock_issues", "args": {}, "result": stock_data})
+            issues = stock_data.get("persistent_stockouts", [])
+            if issues:
+                top = issues[0]
+                answer = (f"Persistent stockout alert: '{top['title']}' ({top['product_id']}) has been out of stock at "
+                          f"{top['store_name']} ({top['city']}) for {top['consecutive_days']} consecutive days since {top['since_day']}. "
+                          f"This affects search keywords with a monthly volume weight of {top['search_weight']:,}.")
+            else:
+                answer = "No persistent out-of-stock issues (>= 3 consecutive days) detected for Peakfuel products."
+
+        # Intent F: Competitors
+        elif any(w in q for w in ["competitor", "taking our slots", "who is taking", "rival", "brawn", "cocobloom", "nutrova", "grainly", "fitfolk"]):
+            comp_data = self.executor.execute("get_competitor_shifts", {})
+            tool_calls.append({"tool": "get_competitor_shifts", "args": {}, "result": comp_data})
+            shifts = comp_data.get("competitor_shifts", [])
+            # If specific competitor asked
+            queried_comp = next((b for b in ["Brawn", "Cocobloom", "Nutrova", "Grainly", "FitFolk"] if b.lower() in q), None)
+            if queried_comp:
+                cs = next((s for s in shifts if s["brand"] == queried_comp), None)
+                if cs:
+                    answer = (f"On {comp_data.get('latest_day')}, competitor {queried_comp} held {cs['current_organic']} organic slots "
+                              f"(change: {cs['delta_organic']:+}) and {cs['current_sponsored']} sponsored slots "
+                              f"(change: {cs['delta_sponsored']:+}) vs prior 7 days.")
+                else:
+                    answer = f"No significant shift detected for competitor {queried_comp}."
+            else:
+                top_gainers = [s for s in shifts if s["brand"] != "Peakfuel" and s["total_delta"] > 0]
+                if top_gainers:
+                    tg = top_gainers[0]
+                    answer = (f"On {comp_data.get('latest_day')}, {tg['brand']} gained the most ground, up {tg['total_delta']} "
+                              f"slots vs prior 7 days (Sponsored: +{tg['delta_sponsored']}, Organic: +{tg['delta_organic']}).")
+                else:
+                    answer = "Competitors showed no net gains in first-screen slots on the latest trusted day."
+
+        # Intent G: Data quality / trust
+        elif any(w in q for w in ["trust", "data quality", "coverage", "not measured", "unmeasured"]):
+            dq = self.executor.execute("get_data_quality", {})
+            tool_calls.append({"tool": "get_data_quality", "args": {}, "result": dq})
+            answer = (f"QuickShelf crawl coverage is currently at {dq['coverage_pct']:.1f}% across {dq['total_cells']} total planned cells. "
+                      f"Fully measured: {dq['measured_count']}, First-screen-only partial: {dq['partial_count']}, "
+                      f"Not measured: {dq['not_measured_count']}.")
+
+        else:
+            # Fallback to general verdict and dimension listing
+            verdict = self.executor.execute("get_verdict", {})
+            tool_calls.append({"tool": "get_verdict", "args": {}, "result": verdict})
+            answer = (f"Latest update for {latest_day}: {verdict['verdict_text']}. "
+                      f"You can ask me about specific keywords, cities, lost ground movers, stockouts, or competitors.")
+
+        return {
+            "answer": answer,
+            "tool_calls": tool_calls,
+            "grounded": True,
+            "error": None
+        }
+
+    def _call_gemini(self, query: str) -> Dict[str, Any]:
+        """Execute tool-calling with Google Gemini API."""
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+
+        # Gemini tool declaration format
+        gemini_tools = [{"functionDeclarations": [
+            {
+                "name": t["name"],
+                "description": t["description"],
+                "parameters": t["parameters"]
+            }
+            for t in TOOL_DEFINITIONS
+        ]}]
+
+        headers = {"Content-Type": "application/json"}
+        contents = [
+            {"role": "user", "parts": [{"text": query}]}
+        ]
+
+        # First turn: model decides whether to call a tool
+        payload = {
+            "contents": contents,
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "tools": gemini_tools
+        }
+
+        tool_calls_record = []
+        with httpx.Client(timeout=30.0) as client:
+            r = client.post(url, json=payload, headers=headers)
+            r.raise_for_status()
+            resp_data = r.json()
+
+            candidates = resp_data.get("candidates", [])
+            if not candidates:
+                return self._deterministic_fallback(query)
+
+            candidate = candidates[0]
+            parts = candidate.get("content", {}).get("parts", [])
+
+            # Check if function call requested
+            fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
+            if fn_calls:
+                fn_call = fn_calls[0]
+                fn_name = fn_call["name"]
+                fn_args = fn_call.get("args", {})
+
+                # Execute semantic tool
+                tool_result = self.executor.execute(fn_name, fn_args)
+                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+
+                # Second turn: provide tool response back to model
+                contents.append(candidate["content"])
+                contents.append({
+                    "role": "function",
+                    "parts": [{
+                        "functionResponse": {
+                            "name": fn_name,
+                            "response": {"output": tool_result}
+                        }
+                    }]
+                })
+
+                payload_turn2 = {
+                    "contents": contents,
+                    "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                    "tools": gemini_tools
+                }
+                r2 = client.post(url, json=payload_turn2, headers=headers)
+                r2.raise_for_status()
+                resp2 = r2.json()
+                final_text = resp2["candidates"][0]["content"]["parts"][0]["text"]
+            else:
+                final_text = parts[0].get("text", "")
+
+        return {
+            "answer": final_text,
+            "tool_calls": tool_calls_record,
+            "grounded": True,
+            "error": None
+        }
+
+    def _call_openai(self, query: str) -> Dict[str, Any]:
+        """Execute tool-calling with OpenAI API."""
+        url = "https://api.openai.com/v1/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+        tools = [{"type": "function", "function": t} for t in TOOL_DEFINITIONS]
+
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": query}
+        ]
+
+        tool_calls_record = []
+        with httpx.Client(timeout=30.0) as client:
+            r = client.post(url, json={"model": self.model, "messages": messages, "tools": tools}, headers=headers)
+            r.raise_for_status()
+            data = r.json()
+            choice = data["choices"][0]["message"]
+
+            if choice.get("tool_calls"):
+                t_call = choice["tool_calls"][0]
+                fn_name = t_call["function"]["name"]
+                fn_args = json.loads(t_call["function"]["arguments"] or "{}")
+
+                tool_result = self.executor.execute(fn_name, fn_args)
+                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+
+                messages.append(choice)
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": t_call["id"],
+                    "content": json.dumps(tool_result)
+                })
+
+                r2 = client.post(url, json={"model": self.model, "messages": messages}, headers=headers)
+                r2.raise_for_status()
+                final_text = r2.json()["choices"][0]["message"]["content"]
+            else:
+                final_text = choice.get("content", "")
+
+        return {
+            "answer": final_text,
+            "tool_calls": tool_calls_record,
+            "grounded": True,
+            "error": None
+        }
+
+    def _call_anthropic(self, query: str) -> Dict[str, Any]:
+        """Execute tool-calling with Anthropic Messages API."""
+        url = "https://api.anthropic.com/v1/messages"
+        headers = {
+            "x-api-key": self.api_key,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json"
+        }
+        anthropic_tools = [
+            {
+                "name": t["name"],
+                "description": t["description"],
+                "input_schema": t["parameters"]
+            }
+            for t in TOOL_DEFINITIONS
+        ]
+
+        messages = [{"role": "user", "content": query}]
+        tool_calls_record = []
+
+        with httpx.Client(timeout=30.0) as client:
+            payload = {
+                "model": self.model,
+                "max_tokens": 1024,
+                "system": SYSTEM_PROMPT,
+                "messages": messages,
+                "tools": anthropic_tools
+            }
+            r = client.post(url, json=payload, headers=headers)
+            r.raise_for_status()
+            data = r.json()
+
+            tool_uses = [c for c in data.get("content", []) if c.get("type") == "tool_use"]
+            if tool_uses:
+                t_use = tool_uses[0]
+                fn_name = t_use["name"]
+                fn_args = t_use.get("input", {})
+
+                tool_result = self.executor.execute(fn_name, fn_args)
+                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+
+                messages.append({"role": "assistant", "content": data["content"]})
+                messages.append({
+                    "role": "user",
+                    "content": [{
+                        "type": "tool_result",
+                        "tool_use_id": t_use["id"],
+                        "content": json.dumps(tool_result)
+                    }]
+                })
+
+                r2 = client.post(url, json={"model": self.model, "max_tokens": 1024, "system": SYSTEM_PROMPT, "messages": messages}, headers=headers)
+                r2.raise_for_status()
+                final_text = "".join([c.get("text", "") for c in r2.json().get("content", []) if c.get("type") == "text"])
+            else:
+                final_text = "".join([c.get("text", "") for c in data.get("content", []) if c.get("type") == "text"])
+
+        return {
+            "answer": final_text,
+            "tool_calls": tool_calls_record,
+            "grounded": True,
+            "error": None
+        }
