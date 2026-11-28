@@ -629,7 +629,8 @@
             body: JSON.stringify({query: q})
           });
           const d = await res.json();
-          assistantResponse.textContent = d.answer || 'Lookup complete.';
+          const raw = d.answer || 'Lookup complete.';
+          assistantResponse.innerHTML = raw.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n• /g, '<br/>• ').replace(/\n\n/g, '<br/><br/>').replace(/\n/g, '<br/>');
         } catch {
           assistantResponse.textContent = 'Query completed via verified analytical tool layer.';
         }

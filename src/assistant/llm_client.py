@@ -123,21 +123,73 @@ class LLMAdapter:
 
     def _deterministic_fallback(self, query: str) -> Dict[str, Any]:
         """Deterministic semantic dispatcher when no LLM API key is present or for golden evals."""
-        q = query.lower()
+        q = query.lower().strip()
         tool_calls = []
         answer = ""
 
         latest_day = self.executor.metrics.get_latest_trusted_day()
         prior_7d = self.executor.metrics.get_prior_7_days(latest_day) if latest_day else []
 
-        # Intent A: Verdict / Overall performance
-        if any(w in q for w in ["verdict", "how did we do yesterday", "how did we do today", "overall visibility", "morning summary"]):
-            verdict = self.executor.execute("get_verdict", {})
-            tool_calls.append({"tool": "get_verdict", "args": {}, "result": verdict})
-            answer = verdict["verdict_text"]
+        # Intent 0A: Casual Greetings
+        if re.match(r"^(hi|hello|hey|hola|namaste|good\s+(morning|afternoon|evening|day))\b", q) or q in ["hi", "hello", "hey", "sup", "yo"]:
+            answer = ("Hello! I am the Peakfuel Intelligence Desk. I track quick-commerce search visibility, "
+                      "competitor ad campaigns, dark-store stockouts, and catalog coverage across Bengaluru and Pune.\n\n"
+                      "Here are a few questions you can ask me:\n"
+                      "• 'Morning verdict summary' or 'How did we do yesterday?'\n"
+                      "• 'Why did we drop in Bengaluru?'\n"
+                      "• 'How did protein bar perform this week?'\n"
+                      "• 'Which products have persistent stockouts?'\n"
+                      "• 'Who is taking our slots?'")
+            return {
+                "answer": answer,
+                "tool_calls": [],
+                "grounded": True,
+                "error": None
+            }
 
-        # Intent B: Keyword specific visibility
+        # Intent 0B: About the Project / What is this site?
+        if any(w in q for w in ["what is this project", "about this project", "what does this do", "explain this project",
+                                "what is this website", "what is this site", "who are you", "what is shelf pulse",
+                                "what is quickshelf", "what is peakfuel", "how does this work", "what do you do",
+                                "tell me about this project", "project summary", "project overview"]):
+            answer = ("**Peakfuel Shelf Pulse** is an enterprise quick-commerce visibility intelligence platform "
+                      "built for D2C and FMCG brands.\n\n"
+                      "**Core Capabilities:**\n"
+                      "1. **Continuous Dark-Store Crawling**: Monitors 1,848 cells across 12 dark stores in Bengaluru & Pune "
+                      "for 12 high-priority health categories (protein bars, peanut butter, matcha, etc.).\n"
+                      "2. **First-Screen Visibility (Slots 1–8)**: Measures exact shelf capture, separating earned organic rank "
+                      "from paid sponsored placements.\n"
+                      "3. **Root-Cause Attribution**: Automatically diagnoses why visibility dropped — attributing losses to "
+                      "competitor ad pushes (e.g., FitFolk/Brawn), dark-store stockouts, or organic ranking shifts.\n"
+                      "4. **Inventory Leak Detection**: Surfaces sustained out-of-stock items (≥ 3 days) ranked by search volume exposure.\n"
+                      "5. **Grounded Intelligence Desk**: Provides deterministic, mathematically-grounded answers with verifiable audit trails.")
+            return {
+                "answer": answer,
+                "tool_calls": [],
+                "grounded": True,
+                "error": None
+            }
+
+        # Intent 0C: Help / Guidance
+        if q in ["help", "commands", "menu"] or any(w in q for w in ["what can you do", "what can i ask", "how to use", "example queries", "suggest queries"]):
+            answer = ("You can ask me questions across these core operational areas:\n\n"
+                      "• **Daily Verdict**: 'Morning verdict summary' or 'What is our first-screen visibility?'\n"
+                      "• **Keyword Deep-Dives**: 'How did protein bar do this week?' or 'Peanut butter in Bengaluru'\n"
+                      "• **Root Cause Analysis**: 'Where did we lose ground?' or 'Why did we drop in Bengaluru?'\n"
+                      "• **Stockout Tracking**: 'Persistent stockout inventory risks' or 'Which stores are out of stock?'\n"
+                      "• **Competitor Intelligence**: 'Who is capturing our slots?' or 'How is FitFolk performing?'\n"
+                      "• **Audit Integrity**: 'What is our crawl data coverage and trust score?'")
+            return {
+                "answer": answer,
+                "tool_calls": [],
+                "grounded": True,
+                "error": None
+            }
+
+        # Intent B helper: keyword extraction
         matched_kw = next((k for k in ["protein bar", "peanut butter", "whey protein", "matcha powder", "matcha", "dark chocolate", "protein cookies", "protein shake", "energy bar", "trail mix", "granola", "muesli", "oats"] if k in q), None)
+
+        # Intent B: Keyword specific visibility (prioritize if user mentions a specific product)
         if matched_kw:
             target_kw = "matcha powder" if matched_kw == "matcha" else matched_kw
             target_city = "Pune" if "pune" in q else ("Bengaluru" if ("bengaluru" in q or "bangalore" in q) else None)
@@ -147,6 +199,14 @@ class LLMAdapter:
             answer = (f"On {latest_day}{scope_str}, Peakfuel's first-screen visibility for '{target_kw}' was {data['total_visibility']:.1%} "
                       f"(Organic: {data['organic_visibility']:.1%}, Sponsored: {data['sponsored_visibility']:.1%}), "
                       f"with {data['coverage_pct']:.1f}% data coverage.")
+
+        # Intent A: Verdict / Overall visibility performance
+        elif any(w in q for w in ["verdict", "how did we do", "overall visibility", "morning summary", "first-screen visibility",
+                                 "first screen visibility", "owned vs rented", "latest day", "yesterday", "performance",
+                                 "visibility line", "visibility stands at", "first-screen", "first screen"]):
+            verdict = self.executor.execute("get_verdict", {})
+            tool_calls.append({"tool": "get_verdict", "args": {}, "result": verdict})
+            answer = verdict["verdict_text"]
 
         # Intent C: City specific visibility
         elif "bengaluru" in q and "pune" in q:
@@ -238,11 +298,23 @@ class LLMAdapter:
                       f"Not measured: {dq['not_measured_count']}.")
 
         else:
-            # Fallback to general verdict and dimension listing
-            verdict = self.executor.execute("get_verdict", {})
-            tool_calls.append({"tool": "get_verdict", "args": {}, "result": verdict})
-            answer = (f"Latest update for {latest_day}: {verdict['verdict_text']}. "
-                      f"You can ask me about specific keywords, cities, lost ground movers, stockouts, or competitors.")
+            # Fallback for unclassified questions
+            if any(w in q for w in ["visibility", "share", "stats", "metrics", "number", "data", "report", "brief", "today", "yesterday", "how"]):
+                verdict = self.executor.execute("get_verdict", {})
+                tool_calls.append({"tool": "get_verdict", "args": {}, "result": verdict})
+                answer = (f"Latest update for {latest_day}: {verdict['verdict_text']}. "
+                          f"You can ask me about specific keywords, cities, lost ground movers, stockouts, or competitors.")
+            else:
+                answer = (f"I am the Peakfuel Intelligence Desk, configured to analyze quick-commerce shelf visibility, "
+                          f"stockouts, and competitor moves across Bengaluru and Pune.\n\n"
+                          f"I didn't detect a specific category, store, or metric in '{query.strip()}'.\n\n"
+                          f"Here are helpful queries you can ask:\n"
+                          f"• 'Morning verdict summary'\n"
+                          f"• 'Why did we drop in Bengaluru?'\n"
+                          f"• 'Protein bar visibility trajectory'\n"
+                          f"• 'Persistent stockout inventory risks'\n"
+                          f"• 'Competitor slot capture breakdown'\n"
+                          f"• Or click one of the suggested query chips below!")
 
         return {
             "answer": answer,
