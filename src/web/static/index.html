@@ -73,6 +73,14 @@
 <span class="w-1.5 h-1.5 rounded-full bg-forest dark:bg-emerald-accent inline-block dark:shadow-[0_0_8px_rgba(45,212,191,0.6)]"></span>
 <span class="dark:text-sage-text">Quickshelf Intelligence • Live Database Linked</span>
 <span class="hidden md:inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-forest/10 dark:bg-emerald-accent/10 text-forest dark:text-emerald-accent">1,848 Monitored Cells</span>
+<!-- Live Auto-Sync Pill -->
+<button type="button" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-forest/5 dark:bg-emerald-accent/10 border border-forest/20 dark:border-emerald-accent/30 text-[10px] font-mono text-forest dark:text-emerald-accent cursor-pointer hover:bg-forest/10 dark:hover:bg-emerald-accent/20 transition-all" id="live-sync-pill" title="Auto-syncs live updates every 10 seconds. Click to force sync immediately.">
+  <span class="relative flex h-2 w-2">
+    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-forest dark:bg-emerald-accent opacity-75"></span>
+    <span class="relative inline-flex rounded-full h-2 w-2 bg-forest dark:bg-emerald-accent"></span>
+  </span>
+  <span id="live-sync-text">LIVE SYNC: 10s</span>
+</button>
 </div>
 <div class="flex items-center gap-4">
 <!-- Bespoke Tactile Segmented Theme Switch -->
@@ -749,6 +757,44 @@
       }
 
       connectBackendData();
+
+      // Real-time Live Auto-Sync Polling every 10 seconds
+      let syncCountdown = 10;
+      const liveSyncText = document.getElementById('live-sync-text');
+      const liveSyncPill = document.getElementById('live-sync-pill');
+
+      function updateLiveSyncTicker() {
+        syncCountdown--;
+        if (syncCountdown <= 0) {
+          syncCountdown = 10;
+          if (liveSyncText) liveSyncText.textContent = 'SYNCING...';
+          connectBackendData().then(() => {
+            if (liveSyncText) liveSyncText.textContent = 'SYNCED';
+            setTimeout(() => {
+              if (liveSyncText) liveSyncText.textContent = `LIVE SYNC: ${syncCountdown}s`;
+            }, 1200);
+          });
+        } else {
+          if (liveSyncText && !liveSyncText.textContent.includes('SYNCED')) {
+            liveSyncText.textContent = `LIVE SYNC: ${syncCountdown}s`;
+          }
+        }
+      }
+
+      setInterval(updateLiveSyncTicker, 1000);
+
+      if (liveSyncPill) {
+        liveSyncPill.addEventListener('click', () => {
+          syncCountdown = 10;
+          if (liveSyncText) liveSyncText.textContent = 'SYNCING...';
+          connectBackendData().then(() => {
+            if (liveSyncText) liveSyncText.textContent = 'SYNCED';
+            setTimeout(() => {
+              if (liveSyncText) liveSyncText.textContent = `LIVE SYNC: ${syncCountdown}s`;
+            }, 1200);
+          });
+        });
+      }
 
       // 5. Attribution filter pills logic
       const filterButtons = document.querySelectorAll('.filter-pill');
