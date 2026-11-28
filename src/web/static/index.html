@@ -225,10 +225,10 @@
 </div>
 <!-- Botanical Filter Pills -->
 <div class="flex flex-wrap items-center gap-1.5" id="attribution-filters">
-<button class="filter-pill px-3 py-1 text-xs font-semibold rounded-full bg-forest text-linen dark:bg-emerald-accent/20 dark:border dark:border-emerald-accent/40 dark:text-emerald-accent transition-colors cursor-pointer" data-filter="all" type="button">All Movers</button>
-<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-colors cursor-pointer" data-filter="stockout" type="button">Stockouts</button>
-<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-colors cursor-pointer" data-filter="sponsored" type="button">Competitor Ads</button>
-<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-colors cursor-pointer" data-filter="organic" type="button">Organic Loss</button>
+<button class="filter-pill px-3 py-1 text-xs font-semibold rounded-full bg-forest text-linen dark:bg-emerald-accent/20 dark:border dark:border-emerald-accent/40 dark:text-emerald-accent transition-all cursor-pointer shadow-sm" data-filter="all" type="button">All Movers <span id="count-all" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
+<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="stockout" type="button">Stockouts <span id="count-stockout" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
+<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="sponsored" type="button">Competitor Ads <span id="count-sponsored" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
+<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="organic" type="button">Organic Loss <span id="count-organic" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
 </div>
 <div class="overflow-x-auto">
 <table class="w-full text-left border-collapse">
@@ -471,6 +471,9 @@
           themeBtnDark.classList.add('text-forest-muted');
         }
         renderBars(isDark, currentTrendData);
+        if (typeof applyAttributionFilter === 'function') {
+          applyAttributionFilter(activeAttributionFilter);
+        }
       }
 
       // Check saved preference or default
@@ -699,6 +702,11 @@
           if (data.lost_ground && data.lost_ground.length) {
             const tbody = document.getElementById('attribution-rows');
             if (tbody) {
+              let countAll = data.lost_ground.length;
+              let countStock = 0;
+              let countSpons = 0;
+              let countOrg = 0;
+
               tbody.innerHTML = data.lost_ground.map(row => {
                 let cat = 'organic';
                 let tagLabel = 'Competitor Organic';
@@ -708,10 +716,22 @@
                   cat = 'sponsored';
                   tagLabel = 'Competitor Sponsored';
                   pillClass = 'bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30';
-                } else if (row.cause_tag === 'STOCKOUT') {
+                  countSpons++;
+                } else if (row.cause_tag === 'OUT_OF_STOCK' || row.cause_tag === 'STOCKOUT') {
                   cat = 'stockout';
                   tagLabel = 'Out of Stock';
                   pillClass = 'bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30';
+                  countStock++;
+                } else if (row.cause_tag === 'OWN_AD_CHANGE') {
+                  cat = 'sponsored';
+                  tagLabel = 'Own Ad Cut';
+                  pillClass = 'bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30';
+                  countSpons++;
+                } else {
+                  cat = 'organic';
+                  tagLabel = 'Competitor Organic';
+                  pillClass = 'bg-forest/10 text-forest border border-forest/20 dark:bg-[#152B24] dark:text-emerald-accent dark:border-emerald-accent/30';
+                  countOrg++;
                 }
 
                 return `
@@ -735,6 +755,19 @@
                   </tr>
                 `;
               }).join('');
+
+              // Update pill count badges
+              const elAll = document.getElementById('count-all');
+              const elStock = document.getElementById('count-stockout');
+              const elSpons = document.getElementById('count-sponsored');
+              const elOrg = document.getElementById('count-organic');
+              if (elAll) elAll.textContent = `(${countAll})`;
+              if (elStock) elStock.textContent = `(${countStock})`;
+              if (elSpons) elSpons.textContent = `(${countSpons})`;
+              if (elOrg) elOrg.textContent = `(${countOrg})`;
+
+              // Re-apply active user filter so live background polling never resets it
+              applyAttributionFilter(activeAttributionFilter);
             }
           }
 
@@ -816,27 +849,61 @@
         });
       }
 
-      // 5. Attribution filter pills logic
+      // 5. Attribution filter pills logic (Persistent State across background polling)
+      let activeAttributionFilter = 'all';
+
+      function applyAttributionFilter(filter) {
+        activeAttributionFilter = filter || 'all';
+        const isDark = htmlElem.classList.contains('dark');
+        const filterButtons = document.querySelectorAll('.filter-pill');
+
+        filterButtons.forEach((b) => {
+          const bFilter = b.getAttribute('data-filter');
+          if (bFilter === activeAttributionFilter) {
+            if (isDark) {
+              b.className = 'filter-pill px-3 py-1 text-xs font-semibold rounded-full bg-emerald-accent/20 border border-emerald-accent/40 text-emerald-accent transition-all cursor-pointer shadow-sm';
+            } else {
+              b.className = 'filter-pill px-3 py-1 text-xs font-semibold rounded-full bg-forest text-linen transition-all cursor-pointer shadow-sm';
+            }
+          } else {
+            b.className = 'filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer';
+          }
+        });
+
+        const rows = document.querySelectorAll('#attribution-rows tr[data-category]');
+        let visibleCount = 0;
+        rows.forEach((row) => {
+          const cat = row.getAttribute('data-category');
+          const show = (activeAttributionFilter === 'all' || cat === activeAttributionFilter);
+          row.style.display = show ? '' : 'none';
+          if (show) visibleCount++;
+        });
+
+        // Dynamic empty state message if 0 rows match
+        let emptyRow = document.getElementById('attribution-empty-row');
+        if (visibleCount === 0) {
+          if (!emptyRow) {
+            const tbody = document.getElementById('attribution-rows');
+            if (tbody) {
+              emptyRow = document.createElement('tr');
+              emptyRow.id = 'attribution-empty-row';
+              emptyRow.innerHTML = `<td colspan="4" class="py-8 text-center text-xs text-forest-muted dark:text-sage-text-muted italic">No movers detected under "${activeAttributionFilter}" on this date.</td>`;
+              tbody.appendChild(emptyRow);
+            }
+          } else {
+            emptyRow.style.display = '';
+            emptyRow.innerHTML = `<td colspan="4" class="py-8 text-center text-xs text-forest-muted dark:text-sage-text-muted italic">No movers detected under "${activeAttributionFilter}" on this date.</td>`;
+          }
+        } else if (emptyRow) {
+          emptyRow.style.display = 'none';
+        }
+      }
+
       const filterButtons = document.querySelectorAll('.filter-pill');
       filterButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const filter = btn.getAttribute('data-filter');
-          filterButtons.forEach((b) => {
-            b.classList.remove('bg-forest', 'text-linen', 'font-semibold', 'bg-emerald-accent/20', 'border-emerald-accent/40', 'text-emerald-accent');
-            b.classList.add('text-forest-muted', 'dark:text-sage-text', 'font-medium');
-          });
-          btn.classList.remove('text-forest-muted', 'dark:text-sage-text', 'font-medium');
-          if (htmlElem.classList.contains('dark')) {
-            btn.classList.add('bg-emerald-accent/20', 'border', 'border-emerald-accent/40', 'text-emerald-accent', 'font-semibold');
-          } else {
-            btn.classList.add('bg-forest', 'text-linen', 'font-semibold');
-          }
-
-          const rows = document.querySelectorAll('#attribution-rows tr');
-          rows.forEach((row) => {
-            const cat = row.getAttribute('data-category');
-            row.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
-          });
+          applyAttributionFilter(filter);
         });
       });
 

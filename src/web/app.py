@@ -57,7 +57,7 @@ def get_dashboard_data():
     """Consolidated endpoint delivering all 5 morning sections."""
     verdict = metrics.get_verdict_line()
     trend = metrics.get_14_day_trend()
-    lost_ground = metrics.get_where_we_lost_ground(limit=8)
+    lost_ground = metrics.get_where_we_lost_ground(limit=10)
     stock_issues = metrics.get_stock_issues()
     competitors = metrics.get_competitor_shifts()
     dq = metrics.get_data_quality_summary()
