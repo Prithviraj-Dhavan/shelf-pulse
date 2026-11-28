@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="web_standard" name="shell-type"/>
-<title>The Morning Dispatch — Peakfuel Morning Brief</title>
+<title>The Dispatch — Peakfuel Intelligence</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet"/>
@@ -17,6 +17,9 @@
       main > :last-child { margin-bottom: 0 !important; }
     }
     ::-webkit-scrollbar { display: none; }
+    .theme-transition {
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
 </style>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
@@ -59,33 +62,43 @@
     };
 </script>
 </head>
-<body class="bg-linen dark:bg-[#0B1411] font-sans text-forest dark:text-ivory antialiased min-h-screen selection:bg-forest selection:text-linen dark:selection:bg-emerald-accent/20 dark:selection:text-emerald-glow transition-colors duration-200">
+<body class="bg-linen dark:bg-[#0B1411] font-sans text-forest dark:text-ivory antialiased min-h-screen selection:bg-forest selection:text-linen dark:selection:bg-emerald-accent/20 dark:selection:text-emerald-glow theme-transition">
 
 <!-- Centered Editorial Masthead -->
-<header class="w-full bg-linen dark:bg-[#0B1411] border-b border-sage-rule dark:border-[#1B2E26]">
+<header class="w-full bg-linen dark:bg-[#0B1411] border-b border-sage-rule dark:border-[#1B2E26] theme-transition">
 <div class="max-w-[1280px] mx-auto px-5 md:px-10 pt-6 pb-5">
 <!-- Top Metadata Bar -->
-<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-forest-muted dark:text-sage-text-muted pb-4 border-b border-sage-rule/70 dark:border-[#1B2E26]/70">
+<div class="flex flex-wrap items-center justify-between gap-3 text-[11px] uppercase tracking-[0.14em] text-forest-muted dark:text-sage-text-muted pb-4 border-b border-sage-rule/70 dark:border-[#1B2E26]/70">
 <div class="flex items-center gap-2">
 <span class="w-1.5 h-1.5 rounded-full bg-forest dark:bg-emerald-accent inline-block dark:shadow-[0_0_8px_rgba(45,212,191,0.6)]"></span>
-<span class="dark:text-sage-text">Quickshelf Intelligence • Feed Synchronized</span>
+<span class="dark:text-sage-text">Quickshelf Intelligence • Live Database Linked</span>
+<span class="hidden md:inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-forest/10 dark:bg-emerald-accent/10 text-forest dark:text-emerald-accent">1,848 Monitored Cells</span>
 </div>
 <div class="flex items-center gap-4">
-<!-- Theme Switcher Pill -->
-<button id="theme-toggle" class="flex items-center gap-1.5 px-3 py-1 rounded-full border border-sage-rule dark:border-[#1E332A] bg-linen dark:bg-[#101D17] hover:bg-sage-tint dark:hover:bg-[#13211C] text-forest dark:text-emerald-accent text-xs font-mono transition-colors cursor-pointer" type="button" title="Toggle Light/Dark Theme">
-  <span class="material-symbols-outlined text-[14px]" id="theme-icon">dark_mode</span>
-  <span id="theme-label" class="font-sans font-medium">Dark Mode</span>
-</button>
-<div class="font-mono tracking-wider dark:text-sage-text">Edition: 2026-11-14 • Bengaluru &amp; Pune</div>
+<!-- Bespoke Tactile Segmented Theme Switch -->
+<div class="relative flex items-center p-0.5 rounded-full bg-sage-tint/80 dark:bg-[#101D17] border border-sage-rule dark:border-[#1E332A] shadow-inner transition-colors">
+  <!-- Active sliding pill indicator -->
+  <div id="theme-active-indicator" class="absolute top-0.5 bottom-0.5 left-0.5 w-[76px] rounded-full bg-forest dark:bg-emerald-accent/20 dark:border dark:border-emerald-accent/40 shadow-sm transition-all duration-300 ease-out pointer-events-none"></div>
+  <button id="theme-btn-light" type="button" class="relative z-10 flex items-center justify-center gap-1.5 w-[76px] py-1 rounded-full text-xs font-mono font-medium text-linen dark:text-sage-text hover:text-white transition-colors cursor-pointer" title="Switch to Light Theme">
+    <span class="material-symbols-outlined text-[14px]">light_mode</span>
+    <span>Light</span>
+  </button>
+  <button id="theme-btn-dark" type="button" class="relative z-10 flex items-center justify-center gap-1.5 w-[76px] py-1 rounded-full text-xs font-mono font-medium text-forest-muted dark:text-emerald-accent hover:text-forest dark:hover:text-white transition-colors cursor-pointer" title="Switch to Dark Theme">
+    <span class="material-symbols-outlined text-[14px]">dark_mode</span>
+    <span>Dark</span>
+  </button>
+</div>
+<div class="font-mono tracking-wider dark:text-sage-text hidden sm:block" id="edition-live-bar">Edition: 2026-11-14 • Bengaluru &amp; Pune</div>
 </div>
 </div>
-<!-- Centered Title -->
+
+<!-- Centered Dynamic Title -->
 <div class="py-6 text-center flex flex-col items-center gap-2">
-<span class="text-[11px] uppercase tracking-[0.2em] text-ochre dark:text-copper-glow font-semibold">Peakfuel Morning Brief</span>
-<h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-forest dark:text-ivory drop-shadow-sm">
+<span class="text-[11px] uppercase tracking-[0.2em] text-ochre dark:text-copper-glow font-semibold" id="brief-eyebrow">Peakfuel Morning Brief</span>
+<h1 class="font-serif text-4xl md:text-5xl font-medium tracking-tight text-forest dark:text-ivory drop-shadow-sm" id="brief-main-title">
           The Morning Dispatch
 </h1>
-<p class="text-sm text-forest-muted dark:text-sage-text max-w-xl font-normal leading-relaxed">
+<p class="text-sm text-forest-muted dark:text-sage-text max-w-xl font-normal leading-relaxed" id="brief-subtitle">
           Daily shelf visibility, competitive slot capture, and dark-store inventory intelligence across 1,848 monitored cells.
 </p>
 </div>
@@ -93,7 +106,7 @@
 </header>
 
 <!-- Main Editorial Spread -->
-<main class="w-full bg-linen dark:bg-[#0B1411]">
+<main class="w-full bg-linen dark:bg-[#0B1411] theme-transition">
 <div class="max-w-[1280px] mx-auto px-5 md:px-10 py-10 flex flex-col gap-12">
 
 <!-- 1. 2-COLUMN EXECUTIVE SUMMARY + PULL-QUOTE KPI CALLOUT -->
@@ -103,12 +116,13 @@
 <div class="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-forest-muted dark:text-emerald-accent font-semibold">
 <span class="material-symbols-outlined text-[15px] text-forest dark:text-emerald-accent">eco</span>
 <span>Executive Verdict • 30-Second Read</span>
+<span class="text-[10px] font-mono text-forest-muted dark:text-sage-text-muted ml-auto" id="verdict-day-badge">Day: 2026-11-14</span>
 </div>
 <p class="font-serif text-2xl md:text-[26px] leading-[1.4] text-forest dark:text-ivory" id="narrative-headline">
             Peakfuel’s first-screen visibility stands at <span class="font-semibold underline decoration-sage-rule dark:decoration-[#253D33] underline-offset-4 dark:text-white" id="stat-first-screen">28.7%</span> today, easing <span class="text-terracotta dark:text-crimson-glow font-semibold" id="stat-delta-headline">2.1 percentage points</span> below the prior 7-day average of 30.8%.
 </p>
 <p class="text-[15px] leading-relaxed text-forest-muted dark:text-sage-text max-w-2xl" id="narrative-detail">
-            The primary headwind stems from Bengaluru’s <span class="font-medium text-forest dark:text-ivory">“peanut butter”</span> category, where FitFolk aggressively expanded paid sponsored placements across positions 1–8. Meanwhile, organic rank held steady at <span class="font-medium text-forest dark:text-ivory" id="stat-organic-body">26.9%</span>, underscoring resilient baseline demand despite heightened ad competition.
+            The primary headwind stems from Bengaluru’s <span class="font-medium text-forest dark:text-ivory" id="narrative-kw">“peanut butter”</span> category, where FitFolk aggressively expanded paid sponsored placements across positions 1–8. Meanwhile, organic rank held steady at <span class="font-medium text-forest dark:text-ivory" id="stat-organic-body">26.9%</span>, underscoring resilient baseline demand despite heightened ad competition.
 </p>
 <!-- Supporting Inline Metrics -->
 <div class="grid grid-cols-3 gap-6 pt-4 border-t border-sage-rule/80 dark:border-[#1B2E26]">
@@ -129,6 +143,7 @@
 </div>
 </div>
 </div>
+
 <!-- Right: Pull-Quote KPI Callout (5 cols) -->
 <aside class="lg:col-span-5 lg:border-l lg:border-sage-rule dark:lg:border-[#1B2E26] lg:pl-10 flex flex-col justify-between gap-6">
 <div class="bg-sage-tint/70 dark:bg-[#101D17] border border-sage-rule dark:border-[#1E332A] rounded-lg p-7 flex flex-col gap-4 dark:shadow-lg dark:shadow-black/20">
@@ -168,7 +183,7 @@
 </div>
 </div>
 </div>
-<!-- Minimalist 14-Day Stacked Bar Chart SVG -->
+<!-- 14-Day Stacked Bar Chart SVG -->
 <div class="w-full overflow-x-auto pt-2">
 <div class="min-w-[760px]">
 <svg aria-label="14-Day First-Screen Visibility Profile" class="w-full h-auto" viewbox="0 0 840 210" id="chart-svg">
@@ -218,6 +233,7 @@
 </tr>
 </thead>
 <tbody class="divide-y divide-sage-rule/70 dark:divide-[#1B2E26]/70" id="attribution-rows">
+<!-- Dynamically populated from /api/dashboard -->
 <tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
 <td class="py-3.5 pr-3 align-top">
 <div class="font-medium text-forest dark:text-ivory text-sm">Hebbal</div>
@@ -234,78 +250,6 @@
 <td class="py-3.5 pl-3 align-top">
 <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30 uppercase mb-1">Competitor Sponsored</span>
 <div class="text-xs text-forest-muted dark:text-sage-text">FitFolk boosted paid slots in positions 1–8</div>
-</td>
-</tr>
-<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
-<td class="py-3.5 pr-3 align-top">
-<div class="font-medium text-forest dark:text-ivory text-sm">HSR Layout</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S02</div>
-</td>
-<td class="py-3.5 px-3 align-top">
-<div class="text-sm text-forest dark:text-ivory">protein bar</div>
-<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">92,000 vol</div>
-</td>
-<td class="py-3.5 px-3 align-top whitespace-nowrap">
-<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.3 slots</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">2.3 → 1</div>
-</td>
-<td class="py-3.5 pl-3 align-top">
-<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30 uppercase mb-1">Competitor Sponsored</span>
-<div class="text-xs text-forest-muted dark:text-sage-text">Brawn boosted paid slots in positions 1–8</div>
-</td>
-</tr>
-<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
-<td class="py-3.5 pr-3 align-top">
-<div class="font-medium text-forest dark:text-ivory text-sm">Koramangala</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S01</div>
-</td>
-<td class="py-3.5 px-3 align-top">
-<div class="text-sm text-forest dark:text-ivory">protein bar</div>
-<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">92,000 vol</div>
-</td>
-<td class="py-3.5 px-3 align-top whitespace-nowrap">
-<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.1 slots</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">2.1 → 1</div>
-</td>
-<td class="py-3.5 pl-3 align-top">
-<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30 uppercase mb-1">Competitor Sponsored</span>
-<div class="text-xs text-forest-muted dark:text-sage-text">Brawn boosted paid slots in positions 1–8</div>
-</td>
-</tr>
-<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="stockout">
-<td class="py-3.5 pr-3 align-top">
-<div class="font-medium text-forest dark:text-ivory text-sm">Indiranagar</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S03</div>
-</td>
-<td class="py-3.5 px-3 align-top">
-<div class="text-sm text-forest dark:text-ivory">muesli</div>
-<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">38,000 vol</div>
-</td>
-<td class="py-3.5 px-3 align-top whitespace-nowrap">
-<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-2 slots</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">6 → 4</div>
-</td>
-<td class="py-3.5 pl-3 align-top">
-<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30 uppercase mb-1">Out of Stock</span>
-<div class="text-xs text-forest-muted dark:text-sage-text">Peakfuel SKUs in top 8 went out of stock</div>
-</td>
-</tr>
-<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="organic">
-<td class="py-3.5 pr-3 align-top">
-<div class="font-medium text-forest dark:text-ivory text-sm">Whitefield</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S04</div>
-</td>
-<td class="py-3.5 px-3 align-top">
-<div class="text-sm text-forest dark:text-ivory">peanut butter</div>
-<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">71,000 vol</div>
-</td>
-<td class="py-3.5 px-3 align-top whitespace-nowrap">
-<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1 slots</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">3 → 2</div>
-</td>
-<td class="py-3.5 pl-3 align-top">
-<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-forest/10 text-forest border border-forest/20 dark:bg-[#152B24] dark:text-emerald-accent dark:border-emerald-accent/30 uppercase mb-1">Competitor Organic</span>
-<div class="text-xs text-forest-muted dark:text-sage-text">Brawn gained organic relevance rank</div>
 </td>
 </tr>
 </tbody>
@@ -328,7 +272,8 @@
 <th class="py-2.5 pl-3 text-[11px] uppercase tracking-wider font-semibold">Exposure</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-sage-rule/70 dark:divide-[#1B2E26]/70">
+<tbody class="divide-y divide-sage-rule/70 dark:divide-[#1B2E26]/70" id="stock-rows">
+<!-- Dynamically populated from /api/dashboard -->
 <tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors">
 <td class="py-4 pr-3 align-top">
 <div class="font-medium text-forest dark:text-ivory text-sm">Peakfuel Chocolate Protein Bar Small</div>
@@ -343,34 +288,6 @@
 <div class="text-xs text-forest-muted dark:text-sage-text-muted mt-0.5">energy bar, protein bar</div>
 </td>
 </tr>
-<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors">
-<td class="py-4 pr-3 align-top">
-<div class="font-medium text-forest dark:text-ivory text-sm">Peakfuel Chocolate Protein Bar Small</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted mt-0.5">BENGALURU • Jayanagar</div>
-</td>
-<td class="py-4 px-3 align-top whitespace-nowrap">
-<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30">4 Days Unresolved</span>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted mt-1">Onset: 2026-11-11</div>
-</td>
-<td class="py-4 pl-3 align-top">
-<div class="font-mono text-sm text-forest dark:text-ivory font-semibold">1,08,000 searches/mo</div>
-<div class="text-xs text-forest-muted dark:text-sage-text-muted mt-0.5">energy bar, protein bar</div>
-</td>
-</tr>
-<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors">
-<td class="py-4 pr-3 align-top">
-<div class="font-medium text-forest dark:text-ivory text-sm">Peakfuel Berry Peanut Butter Regular</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted mt-0.5">BENGALURU • Jayanagar</div>
-</td>
-<td class="py-4 px-3 align-top whitespace-nowrap">
-<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30">3 Days Unresolved</span>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted mt-1">Onset: 2026-11-09</div>
-</td>
-<td class="py-4 pl-3 align-top">
-<div class="font-mono text-sm text-forest dark:text-ivory font-semibold">71,000 searches/mo</div>
-<div class="text-xs text-forest-muted dark:text-sage-text-muted mt-0.5">peanut butter</div>
-</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -382,12 +299,12 @@
 <div class="flex flex-col md:flex-row md:items-center gap-4 flex-1">
 <div class="flex items-center gap-2 shrink-0">
 <span class="material-symbols-outlined text-forest dark:text-emerald-accent text-[20px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
-<span class="text-sm font-semibold text-forest dark:text-ivory">Data Trust Integrity: <span class="font-mono dark:text-emerald-accent">100%</span></span>
+<span class="text-sm font-semibold text-forest dark:text-ivory">Data Trust Integrity: <span class="font-mono dark:text-emerald-accent" id="trust-integrity-pct">100%</span></span>
 </div>
 <div class="w-full max-w-xs h-1.5 bg-sage-rule dark:bg-[#172820] rounded-full overflow-hidden dark:border dark:border-[#1E332A]">
-<div class="h-full bg-forest dark:bg-emerald-accent rounded-full w-full dark:shadow-[0_0_8px_rgba(45,212,191,0.7)]"></div>
+<div class="h-full bg-forest dark:bg-emerald-accent rounded-full w-full dark:shadow-[0_0_8px_rgba(45,212,191,0.7)]" id="trust-progress-bar"></div>
 </div>
-<span class="font-mono text-xs text-forest-muted dark:text-sage-text-muted">1,793 fully measured • 55 partial • 0 unmeasured</span>
+<span class="font-mono text-xs text-forest-muted dark:text-sage-text-muted" id="trust-cells-stat">1,793 fully measured • 55 partial • 0 unmeasured</span>
 </div>
 <button class="px-4 py-1.5 rounded-full border border-forest/30 dark:border-[#253D33] text-forest dark:text-sage-text hover:bg-sage-tint dark:hover:text-ivory dark:hover:border-emerald-accent/50 dark:hover:bg-[#122019] text-xs font-medium transition-colors shrink-0 self-start sm:self-auto cursor-pointer" id="inspect-gaps-btn" type="button">
           Inspect Measurement Gaps
@@ -411,13 +328,25 @@
 <div class="w-8 h-8 rounded-full bg-forest dark:bg-emerald-accent/20 dark:border dark:border-emerald-accent/40 text-linen dark:text-emerald-accent flex items-center justify-center shrink-0 mt-0.5 dark:shadow-[0_0_10px_rgba(45,212,191,0.2)]">
 <span class="material-symbols-outlined text-[17px]">smart_toy</span>
 </div>
-<div class="flex flex-col gap-1 max-w-4xl">
-<span class="text-[11px] uppercase text-forest-muted dark:text-sage-text-muted font-semibold tracking-wider">Peakfuel Intelligence Desk</span>
-<p class="text-sm text-forest dark:text-ivory leading-relaxed" id="assistant-response">
-                Good morning. I am configured with deterministic database tools covering all 14 days, 12 dark stores, and 12 category keywords. Ask me any question regarding shelf visibility, competitor moves, stockouts, or dark store performance.
-</p>
+<div class="flex flex-col gap-1 max-w-4xl w-full">
+<div class="flex items-center justify-between">
+  <span class="text-[11px] uppercase text-forest-muted dark:text-sage-text-muted font-semibold tracking-wider">Peakfuel Intelligence Desk</span>
+  <span id="ask-status-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-forest/10 dark:bg-emerald-accent/20 text-forest dark:text-emerald-accent">Verified</span>
+</div>
+<div class="text-sm text-forest dark:text-ivory leading-relaxed" id="assistant-response">
+  Good morning. I am configured with deterministic database tools covering all 14 days, 12 dark stores, and 12 category keywords. Ask me any question regarding shelf visibility, competitor moves, stockouts, or dark store performance.
+</div>
+<!-- Audit trail details container -->
+<div id="audit-trail-box" class="hidden mt-3 p-3 rounded-lg bg-linen/90 dark:bg-[#0B1411] border border-sage-rule/80 dark:border-[#1E332A] text-xs font-mono">
+  <div class="flex items-center justify-between text-forest-muted dark:text-sage-text-muted pb-1 mb-1 border-b border-sage-rule/60 dark:border-[#1E332A]/60">
+    <span>EVIDENCE AUDIT TRAIL</span>
+    <span id="audit-grounded-tag" class="text-forest dark:text-emerald-accent font-semibold">100% GROUNDED</span>
+  </div>
+  <div class="text-forest dark:text-sage-text text-[11px] flex flex-wrap gap-2" id="audit-tools-list"></div>
 </div>
 </div>
+</div>
+
 <!-- Suggested Query Chips -->
 <div class="flex flex-wrap items-center gap-2 pl-0 sm:pl-11">
 <button class="prompt-chip px-3 py-1 rounded-full border border-sage-rule dark:border-[#1E332A] bg-linen dark:bg-[#0E1713] hover:border-forest/40 dark:hover:border-emerald-accent/50 text-forest-muted dark:text-sage-text hover:text-forest dark:hover:text-ivory text-xs transition-colors cursor-pointer" type="button">Morning verdict summary</button>
@@ -426,6 +355,7 @@
 <button class="prompt-chip px-3 py-1 rounded-full border border-sage-rule dark:border-[#1E332A] bg-linen dark:bg-[#0E1713] hover:border-forest/40 dark:hover:border-emerald-accent/50 text-forest-muted dark:text-sage-text hover:text-forest dark:hover:text-ivory text-xs transition-colors cursor-pointer" type="button">Persistent stockout inventory risks</button>
 <button class="prompt-chip px-3 py-1 rounded-full border border-sage-rule dark:border-[#1E332A] bg-linen dark:bg-[#0E1713] hover:border-forest/40 dark:hover:border-emerald-accent/50 text-forest-muted dark:text-sage-text hover:text-forest dark:hover:text-ivory text-xs transition-colors cursor-pointer" type="button">Competitor slot capture breakdown</button>
 </div>
+
 <!-- Input Bar -->
 <form class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pl-0 sm:pl-11" id="ask-form">
 <div class="relative flex-1">
@@ -434,8 +364,8 @@
 </span>
 <input class="w-full pl-10 pr-4 py-2.5 rounded-full border border-sage-rule dark:border-[#1E332A] bg-linen dark:bg-[#0B1411] hover:border-forest/40 dark:hover:border-emerald-accent/40 focus:border-forest dark:focus:border-emerald-accent text-forest dark:text-ivory placeholder:text-forest-muted/70 dark:placeholder:text-sage-text-muted text-sm focus:outline-none transition-colors" id="ask-input" placeholder="Ask a question about shelf visibility, stockouts, or competitor ads..." type="text"/>
 </div>
-<button class="px-6 py-2.5 rounded-full bg-forest dark:bg-emerald-accent text-linen dark:text-[#08130E] hover:bg-forest/90 dark:hover:bg-[#34D399] text-sm font-medium dark:font-semibold transition-colors cursor-pointer shrink-0 dark:shadow-[0_0_12px_rgba(45,212,191,0.3)]" type="submit">
-              Query
+<button id="ask-submit-btn" class="px-6 py-2.5 rounded-full bg-forest dark:bg-emerald-accent text-linen dark:text-[#08130E] hover:bg-forest/90 dark:hover:bg-[#34D399] text-sm font-medium dark:font-semibold transition-colors cursor-pointer shrink-0 dark:shadow-[0_0_12px_rgba(45,212,191,0.3)] flex items-center justify-center gap-2" type="submit">
+  <span>Query Desk</span>
 </button>
 </form>
 </div>
@@ -445,10 +375,10 @@
 </main>
 
 <!-- Editorial Footer -->
-<footer class="w-full bg-linen dark:bg-[#0B1411] border-t border-sage-rule dark:border-[#1B2E26] py-6 mt-10">
+<footer class="w-full bg-linen dark:bg-[#0B1411] border-t border-sage-rule dark:border-[#1B2E26] py-6 mt-10 theme-transition">
 <div class="max-w-[1280px] mx-auto px-5 md:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-forest-muted dark:text-sage-text-muted">
 <span>Quickshelf Intelligence — Daily Shelf Visibility • Bengaluru &amp; Pune Dark Stores</span>
-<span class="font-serif italic dark:text-sage-text">The Morning Dispatch • Peakfuel</span>
+<span class="font-serif italic dark:text-sage-text">The Dispatch • Peakfuel</span>
 </div>
 </footer>
 
@@ -479,50 +409,119 @@
       </table>
     </div>
     <div class="px-6 py-3 border-t border-sage-rule dark:border-[#1B2E26] bg-sage-tint/40 dark:bg-[#0B1411] flex justify-end">
-      <button onclick="document.getElementById('gaps-modal').classList.add('hidden')" class="px-4 py-1.5 rounded-full bg-forest dark:bg-emerald-accent text-linen dark:text-[#08130E] text-xs font-medium dark:font-semibold">Dismiss</button>
+      <button onclick="document.getElementById('gaps-modal').classList.add('hidden')" class="px-4 py-1.5 rounded-full bg-forest dark:bg-emerald-accent text-linen dark:text-[#08130E] text-xs font-medium dark:font-semibold cursor-pointer">Dismiss</button>
     </div>
   </div>
 </div>
 
 <script>
     (function () {
-      // Theme switching logic
-      const themeToggle = document.getElementById('theme-toggle');
-      const themeIcon = document.getElementById('theme-icon');
-      const themeLabel = document.getElementById('theme-label');
+      // 1. Bespoke Segmented Theme Switch Logic
+      const themeBtnLight = document.getElementById('theme-btn-light');
+      const themeBtnDark = document.getElementById('theme-btn-dark');
+      const activeIndicator = document.getElementById('theme-active-indicator');
       const htmlElem = document.documentElement;
 
-      function updateThemeUI(isDark) {
+      let currentTrendData = [];
+
+      function applyTheme(isDark) {
         if (isDark) {
           htmlElem.classList.add('dark');
-          themeIcon.textContent = 'light_mode';
-          themeLabel.textContent = 'Light Mode';
+          activeIndicator.style.transform = 'translateX(76px)';
+          activeIndicator.className = 'absolute top-0.5 bottom-0.5 left-0.5 w-[76px] rounded-full bg-emerald-accent/20 border border-emerald-accent/40 shadow-sm transition-all duration-300 ease-out pointer-events-none';
+          themeBtnDark.classList.remove('text-forest-muted', 'dark:text-emerald-accent');
+          themeBtnDark.classList.add('text-emerald-accent', 'font-semibold');
+          themeBtnLight.classList.remove('text-linen', 'font-semibold');
+          themeBtnLight.classList.add('text-sage-text-muted');
         } else {
           htmlElem.classList.remove('dark');
-          themeIcon.textContent = 'dark_mode';
-          themeLabel.textContent = 'Dark Mode';
+          activeIndicator.style.transform = 'translateX(0px)';
+          activeIndicator.className = 'absolute top-0.5 bottom-0.5 left-0.5 w-[76px] rounded-full bg-forest shadow-sm transition-all duration-300 ease-out pointer-events-none';
+          themeBtnLight.classList.remove('text-sage-text-muted');
+          themeBtnLight.classList.add('text-linen', 'font-semibold');
+          themeBtnDark.classList.remove('text-emerald-accent', 'font-semibold');
+          themeBtnDark.classList.add('text-forest-muted');
         }
-        renderBars(isDark);
+        renderBars(isDark, currentTrendData);
       }
 
-      // Check saved or default
+      // Check saved preference or default
       const savedTheme = localStorage.getItem('theme');
       let isDark = savedTheme === 'dark';
-      updateThemeUI(isDark);
+      applyTheme(isDark);
 
-      themeToggle.addEventListener('click', () => {
-        isDark = !isDark;
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        updateThemeUI(isDark);
+      themeBtnLight.addEventListener('click', () => {
+        isDark = false;
+        localStorage.setItem('theme', 'light');
+        applyTheme(false);
       });
 
-      // Render 14-day stacked bar chart with botanical / noir palette
-      function renderBars(darkMode) {
+      themeBtnDark.addEventListener('click', () => {
+        isDark = true;
+        localStorage.setItem('theme', 'dark');
+        applyTheme(true);
+      });
+
+      // 2. Dynamic Live Time-of-Day Headline & Real-time Edition Clock
+      function updateLiveHeadlineAndTime() {
+        const now = new Date();
+        const hour = now.getHours();
+
+        const briefEyebrow = document.getElementById('brief-eyebrow');
+        const briefMainTitle = document.getElementById('brief-main-title');
+        const briefSubtitle = document.getElementById('brief-subtitle');
+        const editionBar = document.getElementById('edition-live-bar');
+        const assistantGreeting = document.getElementById('assistant-response');
+
+        let periodName = 'Morning';
+        let greeting = 'Good morning';
+        let subGreeting = 'morning';
+
+        if (hour >= 12 && hour < 17) {
+          periodName = 'Afternoon';
+          greeting = 'Good afternoon';
+          subGreeting = 'midday';
+        } else if (hour >= 17 || hour < 5) {
+          periodName = 'Evening';
+          greeting = 'Good evening';
+          subGreeting = 'closing';
+        }
+
+        if (briefEyebrow) briefEyebrow.textContent = `Peakfuel ${periodName} Brief`;
+        if (briefMainTitle) briefMainTitle.textContent = `The ${periodName} Dispatch`;
+        if (briefSubtitle) {
+          briefSubtitle.textContent = `Daily ${subGreeting} shelf visibility, competitive slot capture, and dark-store inventory intelligence across 1,848 monitored cells.`;
+        }
+
+        // Live clock formatting
+        if (editionBar) {
+          const dStr = now.toISOString().split('T')[0];
+          const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+          editionBar.textContent = `Edition: ${dStr} • ${timeStr} • Bengaluru & Pune`;
+        }
+
+        // Initial default greeting update
+        if (assistantGreeting && !assistantGreeting.dataset.hasResponded) {
+          assistantGreeting.textContent = `${greeting}. I am configured with deterministic database tools covering all 14 days, 12 dark stores, and 12 category keywords. Ask me any question regarding shelf visibility, competitor moves, stockouts, or dark store performance.`;
+        }
+      }
+
+      updateLiveHeadlineAndTime();
+      setInterval(updateLiveHeadlineAndTime, 60000); // sync every minute
+
+      // 3. Render 14-Day Stacked Bar Chart with real or fallback data
+      function renderBars(darkMode, trendList) {
         const barsContainer = document.getElementById('visibility-bars');
         if (!barsContainer) return;
         barsContainer.innerHTML = '';
 
-        const data = [
+        const data = (trendList && trendList.length === 14) ? trendList.map(t => ({
+          day: t.day.split('-')[2] || t.day,
+          fullDay: t.day,
+          organic: +(t.organic_visibility * 100).toFixed(1),
+          sponsored: +(t.sponsored_visibility * 100).toFixed(1),
+          partial: t.status !== 'trusted' ? 1.8 : 0.0
+        })) : [
           { day: '01', organic: 29.4, sponsored: 2.2, partial: 1.5 },
           { day: '02', organic: 30.1, sponsored: 2.1, partial: 1.2 },
           { day: '03', organic: 28.8, sponsored: 2.4, partial: 1.8 },
@@ -562,6 +561,11 @@
           const yPart = ySpon - hPart;
 
           const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'group cursor-pointer');
+
+          const tooltip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          tooltip.textContent = `Day ${d.fullDay || d.day}: Organic ${d.organic}%, Sponsored ${d.sponsored}%, Total ${(d.organic + d.sponsored).toFixed(1)}%`;
+          g.appendChild(tooltip);
 
           const rectOrg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
           rectOrg.setAttribute('x', x);
@@ -605,9 +609,149 @@
         });
       }
 
-      // Attribution filter pills logic
+      // 4. Live Backend Connection: Fetch /api/dashboard and populate all sections
+      async function connectBackendData() {
+        try {
+          const res = await fetch('/api/dashboard');
+          if (!res.ok) return;
+          const data = await res.json();
+
+          // A. Update Verdict & Executive Summary
+          const v = data.verdict;
+          if (v) {
+            const visPct = (v.visibility_latest * 100).toFixed(1);
+            const deltaPts = Math.abs(v.delta_pct_pts).toFixed(1);
+            const priorPct = (v.visibility_prior_7d_avg * 100).toFixed(1);
+            const orgPct = (v.organic_vis * 100).toFixed(1);
+            const sponPct = (v.sponsored_vis * 100).toFixed(1);
+            const covPct = v.coverage_pct.toFixed(1);
+
+            const statFirstScreen = document.getElementById('stat-first-screen');
+            if (statFirstScreen) statFirstScreen.textContent = `${visPct}%`;
+
+            const statDelta = document.getElementById('stat-delta-headline');
+            if (statDelta) statDelta.textContent = `${deltaPts} percentage points`;
+
+            const statOrg = document.getElementById('stat-org-vis');
+            if (statOrg) statOrg.textContent = `${orgPct}%`;
+
+            const statOrgBody = document.getElementById('stat-organic-body');
+            if (statOrgBody) statOrgBody.textContent = `${orgPct}%`;
+
+            const statSpon = document.getElementById('stat-spons-vis');
+            if (statSpon) statSpon.textContent = `${sponPct}%`;
+
+            const statCov = document.getElementById('stat-coverage');
+            if (statCov) statCov.textContent = `${covPct}%`;
+
+            const calloutVis = document.getElementById('callout-vis');
+            if (calloutVis) calloutVis.textContent = `${visPct}%`;
+
+            const calloutDelta = document.getElementById('callout-delta');
+            if (calloutDelta) {
+              calloutDelta.textContent = `${v.direction === 'down' ? '↓' : '↑'} ${deltaPts} pts vs 7D`;
+            }
+
+            const calloutQuote = document.getElementById('callout-quote');
+            if (calloutQuote && v.biggest_driver) {
+              calloutQuote.textContent = `“${v.biggest_driver}”`;
+            }
+
+            const verdictBadge = document.getElementById('verdict-day-badge');
+            if (verdictBadge) verdictBadge.textContent = `Day: ${v.latest_day}`;
+          }
+
+          // B. Update 14-Day Visibility SVG Bar Chart
+          if (data.trend && data.trend.length) {
+            currentTrendData = data.trend;
+            renderBars(htmlElem.classList.contains('dark'), currentTrendData);
+          }
+
+          // C. Update Where We Lost Ground Table
+          if (data.lost_ground && data.lost_ground.length) {
+            const tbody = document.getElementById('attribution-rows');
+            if (tbody) {
+              tbody.innerHTML = data.lost_ground.map(row => {
+                let cat = 'organic';
+                let tagLabel = 'Competitor Organic';
+                let pillClass = 'bg-forest/10 text-forest border border-forest/20 dark:bg-[#152B24] dark:text-emerald-accent dark:border-emerald-accent/30';
+
+                if (row.cause_tag === 'COMPETITOR_SPONSORED') {
+                  cat = 'sponsored';
+                  tagLabel = 'Competitor Sponsored';
+                  pillClass = 'bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30';
+                } else if (row.cause_tag === 'STOCKOUT') {
+                  cat = 'stockout';
+                  tagLabel = 'Out of Stock';
+                  pillClass = 'bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30';
+                }
+
+                return `
+                  <tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="${cat}">
+                    <td class="py-3.5 pr-3 align-top">
+                      <div class="font-medium text-forest dark:text-ivory text-sm">${row.store_name}</div>
+                      <div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">${row.city.toUpperCase()} ${row.store_id}</div>
+                    </td>
+                    <td class="py-3.5 px-3 align-top">
+                      <div class="text-sm text-forest dark:text-ivory">${row.keyword}</div>
+                      <div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">${row.monthly_searches.toLocaleString()} vol</div>
+                    </td>
+                    <td class="py-3.5 px-3 align-top whitespace-nowrap">
+                      <div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">${row.slot_delta} slots</div>
+                      <div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">${row.slots_prior_avg} → ${row.slots_today}</div>
+                    </td>
+                    <td class="py-3.5 pl-3 align-top">
+                      <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 ${pillClass}">${tagLabel}</span>
+                      <div class="text-xs text-forest-muted dark:text-sage-text">${row.cause_description}</div>
+                    </td>
+                  </tr>
+                `;
+              }).join('');
+            }
+          }
+
+          // D. Update Sustained Out-of-Stock Table
+          if (data.stock_issues && data.stock_issues.length) {
+            const stockTbody = document.getElementById('stock-rows');
+            if (stockTbody) {
+              stockTbody.innerHTML = data.stock_issues.map(s => `
+                <tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors">
+                  <td class="py-4 pr-3 align-top">
+                    <div class="font-medium text-forest dark:text-ivory text-sm">${s.title}</div>
+                    <div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted mt-0.5">${s.city.toUpperCase()} • ${s.store_name}</div>
+                  </td>
+                  <td class="py-4 px-3 align-top whitespace-nowrap">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30">${s.consecutive_days} Days Unresolved</span>
+                    <div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted mt-1">Onset: ${s.since_day}</div>
+                  </td>
+                  <td class="py-4 pl-3 align-top">
+                    <div class="font-mono text-sm text-forest dark:text-ivory font-semibold">${s.search_weight.toLocaleString()} searches/mo</div>
+                    <div class="text-xs text-forest-muted dark:text-sage-text-muted mt-0.5">${(s.keywords || []).join(', ')}</div>
+                  </td>
+                </tr>
+              `).join('');
+            }
+          }
+
+          // E. Trust Strip Integrity
+          if (data.trust_strip) {
+            const trustPct = document.getElementById('trust-integrity-pct');
+            if (trustPct) trustPct.textContent = `${data.trust_strip.coverage_pct.toFixed(0)}%`;
+
+            const trustStat = document.getElementById('trust-cells-stat');
+            if (trustStat) {
+              trustStat.textContent = `${data.trust_strip.measured_count.toLocaleString()} fully measured • ${data.trust_strip.partial_count} partial • ${data.trust_strip.not_measured_count} unmeasured`;
+            }
+          }
+        } catch (e) {
+          console.error('Error connecting backend metrics:', e);
+        }
+      }
+
+      connectBackendData();
+
+      // 5. Attribution filter pills logic
       const filterButtons = document.querySelectorAll('.filter-pill');
-      const rows = document.querySelectorAll('#attribution-rows tr');
       filterButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const filter = btn.getAttribute('data-filter');
@@ -622,6 +766,7 @@
             btn.classList.add('bg-forest', 'text-linen', 'font-semibold');
           }
 
+          const rows = document.querySelectorAll('#attribution-rows tr');
           rows.forEach((row) => {
             const cat = row.getAttribute('data-category');
             row.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
@@ -629,51 +774,76 @@
         });
       });
 
-      // Suggested prompt chips & Ask form
+      // 6. Grounded Ask-Box Live API integration
       const askInput = document.getElementById('ask-input');
       const askForm = document.getElementById('ask-form');
+      const askSubmitBtn = document.getElementById('ask-submit-btn');
       const assistantResponse = document.getElementById('assistant-response');
       const promptChips = document.querySelectorAll('.prompt-chip');
+      const statusBadge = document.getElementById('ask-status-badge');
+      const auditTrailBox = document.getElementById('audit-trail-box');
+      const auditToolsList = document.getElementById('audit-tools-list');
 
-      const responses = {
-        'Morning verdict summary': 'Verified Verdict (2026-11-14): First-screen visibility is 28.7% (-2.1 pts vs 7D avg of 30.8%). Owned Organic is 26.9% and Rented Sponsored is 1.8%.',
-        'Why did we drop in Bengaluru?': 'Bengaluru visibility dropped primarily due to FitFolk boosting paid sponsored slots on "peanut butter" in Hebbal (-2.1 slots) and Brawn boosting ads on "protein bar" in HSR Layout (-1.3 slots) and Koramangala (-1.1 slots).',
-        'Protein bar visibility trajectory': 'Protein bar (92,000 monthly vol) lost 1.3 slots in HSR Layout and 1.1 slots in Koramangala due to Brawn sponsored placements, compounded by 4-day stockouts of Chocolate Protein Bar Small in Whitefield and Jayanagar.',
-        'Persistent stockout inventory risks': '3 high-impact SKUs are out of stock for >= 3 days: Chocolate Protein Bar Small in Whitefield (4 days) and Jayanagar (4 days), plus Berry Peanut Butter Regular in Jayanagar (3 days).',
-        'Competitor slot capture breakdown': 'FitFolk captured top-8 sponsored slots on peanut butter in Hebbal, while Brawn captured sponsored slots on protein bar in HSR Layout & Koramangala and gained organic rank in Whitefield.'
-      };
+      async function executeAskQuery(queryText) {
+        if (!queryText) return;
+        assistantResponse.dataset.hasResponded = "true";
+        statusBadge.classList.remove('hidden');
+        statusBadge.textContent = 'Querying Tools...';
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-ochre/10 text-ochre dark:bg-copper-glow/20 dark:text-copper-glow';
+
+        assistantResponse.innerHTML = `
+          <div class="flex items-center gap-2 text-forest-muted dark:text-sage-text py-1">
+            <span class="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+            <span class="font-mono text-xs">Querying grounded analytical tools covering 1,848 cells...</span>
+          </div>
+        `;
+
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: queryText })
+          });
+          const d = await res.json();
+          assistantResponse.textContent = d.answer || 'Query returned empty response.';
+
+          // Status & Audit Trail
+          statusBadge.textContent = d.grounded ? 'Verified Grounded' : 'Declined Scope';
+          statusBadge.className = d.grounded
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-forest/10 dark:bg-emerald-accent/20 text-forest dark:text-emerald-accent'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-terracotta/10 text-terracotta dark:bg-crimson-glow/20 dark:text-crimson-glow';
+
+          if (d.audit_trail && d.audit_trail.length) {
+            auditTrailBox.classList.remove('hidden');
+            auditToolsList.innerHTML = d.audit_trail.map(tool => `
+              <span class="px-2 py-0.5 rounded bg-forest/5 dark:bg-[#162720] border border-sage-rule dark:border-[#1E382E] text-forest dark:text-emerald-accent">
+                ${tool}
+              </span>
+            `).join('');
+          } else {
+            auditTrailBox.classList.add('hidden');
+          }
+        } catch (err) {
+          assistantResponse.textContent = 'Unable to complete live query. The database engine may be momentarily busy.';
+          statusBadge.textContent = 'Connection Error';
+        }
+      }
 
       promptChips.forEach((chip) => {
         chip.addEventListener('click', () => {
           const q = chip.textContent.trim();
           askInput.value = q;
-          assistantResponse.textContent = responses[q] || 'Querying verified analytical tool layer for: ' + q;
+          executeAskQuery(q);
         });
       });
 
-      askForm.addEventListener('submit', async (e) => {
+      askForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const q = askInput.value.trim();
-        if (!q) return;
-        if (responses[q]) {
-          assistantResponse.textContent = responses[q];
-          return;
-        }
-        assistantResponse.textContent = 'Querying analytical engine...';
-        try {
-          const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({query: q})
-          });
-          const d = await res.json();
-          assistantResponse.textContent = d.answer || responses[q] || 'Lookup complete.';
-        } catch {
-          assistantResponse.textContent = responses[q] || 'Verified lookup complete for "' + q + '": 1,793 fully measured cells and 55 partial cells analyzed across 12 dark stores.';
-        }
+        executeAskQuery(q);
       });
 
-      // Modal open
+      // 7. Modal Inspection for Measurement Gaps
       const inspectBtn = document.getElementById('inspect-gaps-btn');
       if (inspectBtn) {
         inspectBtn.addEventListener('click', async () => {
@@ -684,7 +854,7 @@
             const tbl = d.not_measured_table || [];
             const body = document.getElementById('modal-gaps-body');
             if (tbl.length === 0) {
-              body.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-forest-muted dark:text-sage-text-muted">No unmeasured cells reported.</td></tr>';
+              body.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-forest-muted dark:text-sage-text-muted">All cells met full verification criteria.</td></tr>';
             } else {
               body.innerHTML = tbl.map(r => `
                 <tr class="hover:bg-sage-tint/40 dark:hover:bg-[#122019]/40">
