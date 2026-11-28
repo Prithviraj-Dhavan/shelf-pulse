@@ -666,26 +666,29 @@
         const editionBar = document.getElementById('edition-live-bar');
         const assistantGreeting = document.getElementById('assistant-response');
 
-        // Natural Time-of-Day Brackets:
-        // Morning: 04:00 AM – 11:59 AM
-        // Afternoon: 12:00 PM – 04:59 PM
-        // Evening: 05:00 PM – 03:59 AM
-        let periodName = 'Morning';
-        let greeting = 'Good morning';
-        let subGreeting = 'morning';
+        // User-Defined Exact Time-of-Day Brackets:
+        // 12:00 AM – 11:59 AM: Morning
+        // 12:00 PM – 06:00 PM: Afternoon
+        // 06:00 PM – 09:00 PM: Evening
+        // 09:00 PM – 11:59 PM: Night
+        let periodName, greeting, subGreeting;
 
-        if (hour >= 12 && hour < 17) {
+        if (hour >= 0 && hour < 12) {
+          periodName = 'Morning';
+          greeting = 'Good morning';
+          subGreeting = 'morning';
+        } else if (hour >= 12 && hour < 18) {
           periodName = 'Afternoon';
           greeting = 'Good afternoon';
           subGreeting = 'afternoon';
-        } else if (hour >= 17 || hour < 4) {
+        } else if (hour >= 18 && hour < 21) {
           periodName = 'Evening';
           greeting = 'Good evening';
           subGreeting = 'evening';
         } else {
-          periodName = 'Morning';
-          greeting = 'Good morning';
-          subGreeting = 'morning';
+          periodName = 'Night';
+          greeting = 'Good evening';
+          subGreeting = 'night';
         }
 
         if (briefEyebrow) briefEyebrow.textContent = `Peakfuel ${periodName} Brief`;
