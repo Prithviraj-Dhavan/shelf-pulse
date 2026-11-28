@@ -225,10 +225,10 @@
 </div>
 <!-- Botanical Filter Pills -->
 <div class="flex flex-wrap items-center gap-1.5" id="attribution-filters">
-<button class="filter-pill px-3 py-1 text-xs font-semibold rounded-full bg-forest text-linen dark:bg-emerald-accent/20 dark:border dark:border-emerald-accent/40 dark:text-emerald-accent transition-all cursor-pointer shadow-sm" data-filter="all" type="button">All Movers <span id="count-all" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
-<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="stockout" type="button">Stockouts <span id="count-stockout" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
-<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="sponsored" type="button">Competitor Ads <span id="count-sponsored" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
-<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="organic" type="button">Organic Loss <span id="count-organic" class="text-[10px] opacity-80 font-mono ml-0.5"></span></button>
+<button class="filter-pill px-3 py-1 text-xs font-semibold rounded-full bg-forest text-linen dark:bg-emerald-accent/20 dark:border dark:border-emerald-accent/40 dark:text-emerald-accent transition-all cursor-pointer shadow-sm" data-filter="all" type="button">All Movers <span id="count-all" class="text-[10px] opacity-80 font-mono ml-0.5">(10)</span></button>
+<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="stockout" type="button">Stockouts <span id="count-stockout" class="text-[10px] opacity-80 font-mono ml-0.5">(2)</span></button>
+<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="sponsored" type="button">Competitor Ads <span id="count-sponsored" class="text-[10px] opacity-80 font-mono ml-0.5">(6)</span></button>
+<button class="filter-pill px-3 py-1 text-xs font-medium rounded-full text-forest-muted dark:text-sage-text border border-transparent hover:bg-sage-tint dark:hover:border-[#1E332A] dark:hover:bg-[#121F19] transition-all cursor-pointer" data-filter="organic" type="button">Organic Loss <span id="count-organic" class="text-[10px] opacity-80 font-mono ml-0.5">(2)</span></button>
 </div>
 <div class="overflow-x-auto">
 <table class="w-full text-left border-collapse">
@@ -241,7 +241,6 @@
 </tr>
 </thead>
 <tbody class="divide-y divide-sage-rule/70 dark:divide-[#1B2E26]/70" id="attribution-rows">
-<!-- Dynamically populated from /api/dashboard -->
 <tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
 <td class="py-3.5 pr-3 align-top">
 <div class="font-medium text-forest dark:text-ivory text-sm">Hebbal</div>
@@ -253,11 +252,173 @@
 </td>
 <td class="py-3.5 px-3 align-top whitespace-nowrap">
 <div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-2.1 slots</div>
-<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">3.1 → 1</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">3.1 → 1.0</div>
 </td>
 <td class="py-3.5 pl-3 align-top">
-<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30 uppercase mb-1">Competitor Sponsored</span>
-<div class="text-xs text-forest-muted dark:text-sage-text">FitFolk boosted paid slots in positions 1–8</div>
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30">Competitor Sponsored</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">FitFolk boosted paid sponsored slots in positions 1-8</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">HSR Layout</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S02</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">protein bar</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">92,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.3 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">2.3 → 1.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30">Competitor Sponsored</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Brawn boosted paid sponsored slots in positions 1-8</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Koramangala</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S01</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">protein bar</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">92,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.1 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">2.1 → 1.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30">Competitor Sponsored</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Brawn boosted paid sponsored slots in positions 1-8</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Hebbal</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S06</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">protein bar</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">92,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.0 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">2.0 → 1.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30">Competitor Sponsored</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Brawn boosted paid sponsored slots in positions 1-8</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Viman Nagar</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">PUNE S09</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">protein bar</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">92,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-0.9 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">2.9 → 2.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30">Competitor Sponsored</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Grainly boosted paid sponsored slots in positions 1-8</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="stockout">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Indiranagar</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S03</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">muesli</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">38,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-2.0 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">6.0 → 4.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30">Out of Stock</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Peakfuel product(s) in top 8 went out of stock</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="organic">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Whitefield</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S04</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">peanut butter</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">71,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.0 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">3.0 → 2.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-forest/10 text-forest border border-forest/20 dark:bg-[#152B24] dark:text-emerald-accent dark:border-emerald-accent/30">Competitor Organic</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Brawn gained organic relevance rank</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="organic">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Wakad</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">PUNE S12</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">peanut butter</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">71,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.0 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">3.0 → 2.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-forest/10 text-forest border border-forest/20 dark:bg-[#152B24] dark:text-emerald-accent dark:border-emerald-accent/30">Competitor Organic</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Brawn gained organic relevance rank</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="stockout">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Whitefield</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">BENGALURU S04</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">protein bar</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">92,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-0.7 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">1.7 → 1.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-terracotta/10 text-terracotta border border-terracotta/20 dark:bg-[#2C1818] dark:text-crimson-glow dark:border-crimson-glow/30">Out of Stock</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Peakfuel product(s) in top 8 went out of stock</div>
+</td>
+</tr>
+<tr class="hover:bg-sage-tint/50 dark:hover:bg-[#122019]/60 transition-colors" data-category="sponsored">
+<td class="py-3.5 pr-3 align-top">
+<div class="font-medium text-forest dark:text-ivory text-sm">Wakad</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">PUNE S12</div>
+</td>
+<td class="py-3.5 px-3 align-top">
+<div class="text-sm text-forest dark:text-ivory">oats</div>
+<div class="text-[11px] text-forest-muted dark:text-sage-text-muted font-mono">64,000 vol</div>
+</td>
+<td class="py-3.5 px-3 align-top whitespace-nowrap">
+<div class="font-mono text-sm text-terracotta dark:text-crimson-glow font-semibold">-1.0 slots</div>
+<div class="font-mono text-[11px] text-forest-muted dark:text-sage-text-muted">1.0 → 0.0</div>
+</td>
+<td class="py-3.5 pl-3 align-top">
+<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase mb-1 bg-ochre/10 text-ochre border border-ochre/20 dark:bg-[#2A1F18] dark:text-copper-glow dark:border-copper-glow/30">Competitor Sponsored</span>
+<div class="text-xs text-forest-muted dark:text-sage-text">Grainly boosted paid sponsored slots in positions 1-8</div>
 </td>
 </tr>
 </tbody>
