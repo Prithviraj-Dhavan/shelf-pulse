@@ -13,13 +13,35 @@ logger = logging.getLogger("llm_client")
 
 class LLMAdapter:
     def __init__(self, db_path: str = "data/quickshelf.db"):
-        self.provider = os.environ.get("LLM_PROVIDER", "gemini").lower()
-        self.api_key = os.environ.get("LLM_API_KEY") or os.environ.get("GEMINI_API_KEY") or os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+        self.provider = os.environ.get("LLM_PROVIDER", "").lower()
+        self.api_key = (
+            os.environ.get("LLM_API_KEY")
+            or os.environ.get("GROQ_API_KEY")
+            or os.environ.get("GEMINI_API_KEY")
+            or os.environ.get("OPENAI_API_KEY")
+            or os.environ.get("ANTHROPIC_API_KEY")
+        )
+
+        # Auto-detect provider from environment variables if not explicitly provided
+        if not self.provider:
+            if os.environ.get("GROQ_API_KEY"):
+                self.provider = "groq"
+            elif os.environ.get("GEMINI_API_KEY"):
+                self.provider = "gemini"
+            elif os.environ.get("OPENAI_API_KEY"):
+                self.provider = "openai"
+            elif os.environ.get("ANTHROPIC_API_KEY"):
+                self.provider = "anthropic"
+            else:
+                self.provider = "gemini"
+
         self.model = os.environ.get("LLM_MODEL")
         self.executor = ToolExecutor(db_path)
 
         if not self.model:
-            if self.provider == "gemini":
+            if self.provider == "groq":
+                self.model = "llama-3.3-70b-versatile"
+            elif self.provider == "gemini":
                 self.model = "gemini-2.5-flash"
             elif self.provider == "openai":
                 self.model = "gpt-4o-mini"
@@ -47,7 +69,9 @@ class LLMAdapter:
 
         # 3. Call remote LLM provider with tool calling
         try:
-            if self.provider == "gemini":
+            if self.provider == "groq":
+                return self._call_groq(user_query)
+            elif self.provider == "gemini":
                 return self._call_gemini(user_query)
             elif self.provider == "openai":
                 return self._call_openai(user_query)
@@ -300,6 +324,66 @@ class LLMAdapter:
                 final_text = resp2["candidates"][0]["content"]["parts"][0]["text"]
             else:
                 final_text = parts[0].get("text", "")
+
+        return {
+            "answer": final_text,
+            "tool_calls": tool_calls_record,
+            "grounded": True,
+            "error": None
+        }
+
+    def _call_groq(self, query: str) -> Dict[str, Any]:
+        """Execute ultra-fast tool-calling with Groq API (e.g. LLaMA 3.3 70B)."""
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+        tools = [{"type": "function", "function": t} for t in TOOL_DEFINITIONS]
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": query}
+        ]
+
+        tool_calls_record = []
+        with httpx.Client(timeout=25.0) as client:
+            payload = {
+                "model": self.model or "llama-3.3-70b-versatile",
+                "messages": messages,
+                "tools": tools,
+                "temperature": 0.0,
+                "max_tokens": 1024
+            }
+            r = client.post(url, json=payload, headers=headers)
+            r.raise_for_status()
+            data = r.json()
+            choice = data["choices"][0]["message"]
+
+            if choice.get("tool_calls"):
+                t_call = choice["tool_calls"][0]
+                fn_name = t_call["function"]["name"]
+                fn_args = json.loads(t_call["function"]["arguments"] or "{}")
+
+                tool_result = self.executor.execute(fn_name, fn_args)
+                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+
+                messages.append(choice)
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": t_call["id"],
+                    "content": json.dumps(tool_result)
+                })
+
+                r2 = client.post(url, json={
+                    "model": self.model or "llama-3.3-70b-versatile",
+                    "messages": messages,
+                    "temperature": 0.0,
+                    "max_tokens": 1024
+                }, headers=headers)
+                r2.raise_for_status()
+                final_text = r2.json()["choices"][0]["message"]["content"]
+            else:
+                final_text = choice.get("content", "")
 
         return {
             "answer": final_text,
