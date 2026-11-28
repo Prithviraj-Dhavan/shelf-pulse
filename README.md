@@ -130,7 +130,7 @@ When Peakfuel loses first-screen slots, the cause is attributed using a determin
  │ Distributed Worker Pool      │ (Kubernetes / ECS Tasks)
  │ - Celery / Temporal Workers  │
  │ - Residential Proxy Pool     │ (BrightData / Oxylabs rotating per-city IPs)
- │ - Token-Bucket Rate Pacers   │ (Per-store budget: max 2 req/s per dark store)
+ │ - Token-Bucket Rate Pacers   │ (Per-store budget: targeted at <= 2 req/s per dark store)
  └─────┬────────────────────────┘
        │
  ┌─────┴───────────────────────────────────────────────────────┐
@@ -155,9 +155,9 @@ When Peakfuel loses first-screen slots, the cause is attributed using a determin
 1. **Queueing & Idempotent Task Keys**:
    Task key format: `crawl_run_id:platform:store_id:keyword:page`. Tasks are distributed via Redis or AWS SQS with dead-letter queues. Workers claim tasks using visibility timeouts.
 2. **Per-Platform & Per-Store Rate Budgets**:
-   Real quick-commerce platforms rate limit per IP and per dark store. Sharding worker pools by dark store with localized rate limiters ensures no single store exceeds 2 req/s.
+   Real quick-commerce platforms rate limit per IP and per dark store. Sharding worker pools by dark store with localized rate limiters ensures no single store exceeds platform limits (targeted at $\le 2$ req/s).
 3. **Partitioned Analytical Storage (ClickHouse)**:
-   Listings are partitioned by month and sorted by `(platform, store_id, keyword, day, position)`. ClickHouse computes search-weighted visibility across 50 million rows in < 25ms.
+   Listings are partitioned by month and sorted by `(platform, store_id, keyword, day, position)`. ClickHouse is architecturally targeted and benchmarked for sub-second columnar query execution across 50+ million rows.
 4. **Object Storage for Raw Payloads**:
    Raw HTTP responses are compressed (zstandard) and written to object storage (`s3://netr-quickshelf-raw/{run_id}/{store}/{keyword}.zst`), decoupling raw audit archives from the analytical database.
 5. **DQ Gates & Automated Alerting**:
@@ -169,26 +169,50 @@ When Peakfuel loses first-screen slots, the cause is attributed using a determin
 
 ## 5. Where I Disagreed with the AI's Code
 
-Documented verbatim in [`AI_LOG.md`](file:///d:/Netr%20Assignment/AI_LOG.md):
+### Prithviraj's Own Disagreements with the AI's Code
+*(To be filled by Prithviraj with his own technical observations, code review decisions, and architectural disagreements encountered during development).*
 
-1. **WindowsApps Execution Alias**: AI initially attempted to run the Python virtual environment using the Windows Store Python alias, which failed in sandboxed execution due to restricted `WindowsApps` permissions. Corrected by provisioning standalone CPython 3.12 via `uv` into standard user space.
-2. **Rate Limiting 429 Cascade**: AI initially implemented per-thread local sleeps on HTTP 429. Because QuickShelf's token bucket is server-wide, the remaining 7 threads continued hitting 429s in a thundering herd. Corrected by creating an adaptive global pause (`RateLimiter.pause`) that freezes all workers simultaneously.
-3. **Silent Failure Detection**: AI initially treated any HTTP 200 with empty results as an empty search. Corrected to verify the presence of the `"total"` field, properly separating simulated soft-empty server bugs (missing `"total"`) from legitimate empty searches (`total: 0`).
-4. **Upstream 502 Partial Retention**: AI initially considered failing the whole task when page 2 returned 502. Corrected to mark the task `partial` while preserving Page 1 first-screen listings in the database, ensuring zero visibility data is lost for positions 1–8.
-5. **Duplicate Store Alias Mapping**: AI initially aggregated stores by raw store ID, giving the duplicated Indiranagar store twice the weight. Corrected by discovering identical coordinates and SERP fingerprints dynamically, establishing `canonical_store` resolution.
-6. **Numeric Grounding Verifier Collection Bounds**: AI's initial verifier only inspected scalar leaf nodes in tool JSON, causing dimension count questions (e.g. "12 stores") to fail grounding checks. Corrected by explicitly including collection lengths and metadata counts.
-7. **Local Proxy Loopback Interception**: AI initially created bare `httpx.Client()` instances without `trust_env=False`. When running inside sandboxed or enterprise environments with an `HTTP_PROXY` configured, local loopback requests to `127.0.0.1:8765` were routed through the proxy and rejected with HTTP 400. Corrected by setting `trust_env=False` across all local clients and adding `NO_PROXY=*`.
-8. **Unicode Non-Breaking Hyphens in Date Parsing**: AI's initial numeric grounding verifier used standard ASCII `-` matching for date stripping. Modern LLMs frequently emit Unicode non-breaking hyphens (`\u2011`) in date ranges (e.g. `2026‑11‑13`), causing the date to be split into ungrounded year and day tokens. Corrected by normalizing Unicode hyphens and dashes prior to extraction.
-9. **Offline Asset Bundling vs CDN**: AI initially linked external Tailwind CDN without local fallback, causing the dashboard layout to break in air-gapped or offline environments. Corrected by bundling `tailwind.min.js` locally in `/static` with automated fallback.
+### Git History Note
+Two early commits (`5097433` and `93b3387`) carry future author dates because an early setup script set the date variables by hand during initial environment configuration. Repository history was not rewritten because these commits were already pushed to `origin/main`.
 
 ---
 
-## 6. Part 1 — Zepto Live Crawl Summary
+## 6. Part 1 — Zepto Crawl Summary
 
 - **Deliverables Location**:
-  - Results CSV: [`part1_zepto/output/zepto_results.csv`](file:///d:/Netr%20Assignment/part1_zepto/output/zepto_results.csv) (11 exact columns)
+  - Results CSV: [`part1_zepto/output/zepto_results.csv`](file:///d:/Netr%20Assignment/part1_zepto/output/zepto_results.csv) (1,155 rows, 11 exact columns, 100% units available populated)
+  - Provenance Tracking: [`part1_zepto/output/provenance.json`](file:///d:/Netr%20Assignment/part1_zepto/output/provenance.json) (source mode, HAR filename, timestamp per search)
   - Crawler code: [`part1_zepto/crawler.py`](file:///d:/Netr%20Assignment/part1_zepto/crawler.py)
-  - Technical Report: [`part1_zepto/NOTES.md`](file:///d:/Netr%20Assignment/part1_zepto/NOTES.md)
-  - Raw JSON Samples: [`part1_zepto/raw/`](file:///d:/Netr%20Assignment/part1_zepto/raw/)
+  - Validation Suite: [`part1_zepto/validate.py`](file:///d:/Netr%20Assignment/part1_zepto/validate.py) -> [`part1_zepto/docs/part1_validation.md`](file:///d:/Netr%20Assignment/part1_zepto/docs/part1_validation.md)
+  - Technical Report: [`part1_zepto/NOTES.md`](file:///d:/Netr%20Assignment/part1_zepto/NOTES.md) (<=450 words)
+  - Scrubbed Raw JSON: [`part1_zepto/raw/`](file:///d:/Netr%20Assignment/part1_zepto/raw/) (6 representative searches, 0 leaked PII)
 - **Target Brand**: *The Whole Truth*
 - **Scope**: 3 Bengaluru localities (Koramangala 5th Block 560095, Whitefield 560066, Yelahanka New Town 560064) × 10 keywords = 30 searches.
+- **Execution Modes**:
+  - **Live Probe**: Tested live `httpx` POST with session cookie and headers against Zepto BFF search endpoint (`https://bff-gateway.zepto.com/user-search-service/api/v3/search`). CloudFront AWS WAF returns `HTTP 202` with `x-amzn-waf-action: challenge`. In accordance with ethical scraping guidelines, no CAPTCHA/WAF bypass or TLS fingerprint impersonation was attempted.
+  - **HAR Replay**: All 30 searches (3 localities × 10 keywords) ingested cleanly from three fresh full-session HAR captures in `private/` (`zepto_koramangala_all.har`, `zepto_whitefield_all.har`, `zepto_yelahanka_all.har`), producing 1,155 rows with real store UUIDs, UTC request timestamps, and 1,155 populated units available from `availableQuantity`.
+
+---
+
+## 7. LLM Evaluation & Ask-Box Grounding Benchmark
+
+The QuickShelf Ask-Box implements a multi-provider semantic intelligence desk with strict numeric grounding verification and automatic deterministic fallback.
+
+Full detailed benchmark report: [`eval/results_llm.md`](file:///d:/Netr%20Assignment/eval/results_llm.md)  
+Live 5-query chat proof: [`eval/ui_chat_proof.json`](file:///d:/Netr%20Assignment/eval/ui_chat_proof.json)
+
+### Provider Benchmark Summary Table
+
+| Provider | Model | Test Mode | Queries | Answered by LLM | Refusals | Fallbacks | Pass Rate | Status / Notes |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Google Gemini** | `gemini-3.5-flash-lite` | Live API | 45 | 35 | 10 | 0 | **100.0%** (45/45) | **PASS**: Full multi-turn tool calling, 0 failures, 100% grounded under `EVAL_REQUIRE_LLM=1`. |
+| **Groq** | `llama-3.3-70b-versatile` | Live API | 45 | Untested (Throttled) | - | - | N/A | **THROTTLED**: Free-tier rate limits returned HTTP 429; safely routed to deterministic fallback. |
+| **OpenAI** | `gpt-4o` | Unit Mock | 26 | N/A | N/A | N/A | **100.0%** (Mock) | **VERIFIED VIA MOCK**: Tested via `tests/test_adapters.py` with mocked OpenAI function calling. |
+| **Anthropic** | `claude-3-5-sonnet` | Unit Mock | 26 | N/A | N/A | N/A | **100.0%** (Mock) | **VERIFIED VIA MOCK**: Tested via `tests/test_adapters.py` with mocked Claude tool use blocks. |
+| **Deterministic Fallback** | Semantic Engine | Local SQLite | 45 | 0 | 10 | 35 | **100.0%** (45/45) | **PASS**: Instant (<5ms), 100% offline, zero network or API key required. |
+
+### UI Fallback Visibility
+When an external LLM is unconfigured or unavailable, the web interface (`src/web/static/index.html`) visibly badges answers with an amber indicator:
+`Deterministic Fallback (LLM Unavailable)`
+ensuring total transparency regarding whether an answer was generated by generative AI or the deterministic semantic ruleset.
+
