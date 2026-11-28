@@ -27,6 +27,16 @@ def run_resume_demo(base_url="http://127.0.0.1:8765", start_day="2026-11-14", en
     print("=======================================================")
     print(f"Target API: {base_url} | Days window: {start_day} to {end_day} | Stores: {stores}")
 
+    # Ensure mock server is running if targeting local port
+    server_proc = None
+    if "127.0.0.1:8765" in base_url or "localhost:8765" in base_url:
+        try:
+            httpx.get(f"{base_url}/health", timeout=1.0)
+        except Exception:
+            print(f"Mock server at {base_url} is not running. Launching quickshelf_mock.py...")
+            server_proc = subprocess.Popen([sys.executable, "quickshelf_mock.py"])
+            time.sleep(1.5)
+
     clean_db = Path("data/demo_clean.db")
     resume_db = Path("data/demo_resume.db")
 
@@ -159,6 +169,12 @@ def run_resume_demo(base_url="http://127.0.0.1:8765", start_day="2026-11-14", en
     print(f"  [PASS] Assertion 3: Tasks completed before kill were skipped on restart ({len(completed_before_kill)} tasks skipped).")
 
     print("\n>>> ALL RESUME DEMO ASSERTIONS PASSED SUCCESSFULLY! <<<\n")
+    if server_proc:
+        try:
+            server_proc.terminate()
+        except Exception:
+            pass
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
