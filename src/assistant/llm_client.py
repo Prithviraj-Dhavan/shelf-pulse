@@ -4,6 +4,8 @@ import json
 import logging
 import re
 from typing import Dict, Any, List, Optional, Tuple
+import time
+import random
 import httpx
 
 from src.assistant.prompts import SYSTEM_PROMPT
@@ -38,20 +40,11 @@ _load_dotenv()
 class LLMAdapter:
     def __init__(self, db_path: str = "data/quickshelf.db"):
         self.provider = os.environ.get("LLM_PROVIDER", "").lower()
-        self.api_key = (
-            os.environ.get("LLM_API_KEY")
-            or os.environ.get("GROQ_API_KEY")
-            or os.environ.get("GEMINI_API_KEY")
-            or os.environ.get("OPENAI_API_KEY")
-            or os.environ.get("ANTHROPIC_API_KEY")
-        )
-
-        # Auto-detect provider from environment variables if not explicitly provided
         if not self.provider:
-            if os.environ.get("GROQ_API_KEY"):
-                self.provider = "groq"
-            elif os.environ.get("GEMINI_API_KEY"):
+            if os.environ.get("GEMINI_API_KEY"):
                 self.provider = "gemini"
+            elif os.environ.get("GROQ_API_KEY"):
+                self.provider = "groq"
             elif os.environ.get("OPENAI_API_KEY"):
                 self.provider = "openai"
             elif os.environ.get("ANTHROPIC_API_KEY"):
@@ -59,14 +52,32 @@ class LLMAdapter:
             else:
                 self.provider = "gemini"
 
-        self.model = os.environ.get("LLM_MODEL")
+        if self.provider == "gemini":
+            self.api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("LLM_API_KEY")
+        elif self.provider == "groq":
+            self.api_key = os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_API_KEY")
+        elif self.provider == "openai":
+            self.api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("LLM_API_KEY")
+        elif self.provider == "anthropic":
+            self.api_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("LLM_API_KEY")
+        else:
+            self.api_key = os.environ.get("LLM_API_KEY")
+
+        # Model configuration: check LLM_MODEL first, then provider-specific, then defaults
+        self.model = (
+            os.environ.get("LLM_MODEL")
+            or (os.environ.get("GROQ_MODEL") if self.provider == "groq" else None)
+            or (os.environ.get("GEMINI_MODEL") if self.provider == "gemini" else None)
+            or (os.environ.get("OPENAI_MODEL") if self.provider == "openai" else None)
+            or (os.environ.get("ANTHROPIC_MODEL") if self.provider == "anthropic" else None)
+        )
         self.executor = ToolExecutor(db_path)
 
         if not self.model:
             if self.provider == "groq":
                 self.model = "openai/gpt-oss-120b"
             elif self.provider == "gemini":
-                self.model = "gemini-2.5-flash"
+                self.model = "gemini-3.5-flash-lite"
             elif self.provider == "openai":
                 self.model = "gpt-4o-mini"
             elif self.provider == "anthropic":
@@ -84,29 +95,47 @@ class LLMAdapter:
                 "answer": refusal,
                 "tool_calls": [],
                 "grounded": True,
+                "answered_by": "refusal",
                 "error": None
             }
 
         # 2. If no API key configured, use deterministic semantic dispatcher
         if not self.is_configured():
-            return self._deterministic_fallback(user_query)
+            fb = self._deterministic_fallback(user_query)
+            fb["answered_by"] = "fallback"
+            return fb
 
         # 3. Call remote LLM provider with tool calling
         try:
             if self.provider == "groq":
-                return self._call_groq(user_query)
+                res = self._call_groq(user_query)
             elif self.provider == "gemini":
-                return self._call_gemini(user_query)
+                res = self._call_gemini(user_query)
             elif self.provider == "openai":
-                return self._call_openai(user_query)
+                res = self._call_openai(user_query)
             elif self.provider == "anthropic":
-                return self._call_anthropic(user_query)
+                res = self._call_anthropic(user_query)
             else:
-                return self._deterministic_fallback(user_query)
+                res = self._deterministic_fallback(user_query)
+                res["answered_by"] = "fallback"
+                return res
+
+            res["answered_by"] = "llm"
+            return res
         except Exception as exc:
+            if os.environ.get("EVAL_REQUIRE_LLM") == "1":
+                logger.error(f"Remote LLM call failed under EVAL_REQUIRE_LLM=1: {exc}")
+                return {
+                    "answer": f"LLM Failure: {exc}",
+                    "tool_calls": [],
+                    "grounded": False,
+                    "answered_by": "error",
+                    "error": str(exc)
+                }
             logger.warning(f"Remote LLM call failed ({exc}); falling back to deterministic semantic dispatcher.")
             fallback = self._deterministic_fallback(user_query)
             fallback["warning"] = f"LLM error: {exc}. Served via deterministic semantic engine."
+            fallback["answered_by"] = "fallback"
             return fallback
 
     def _check_out_of_scope_refusal(self, query: str) -> Optional[str]:
@@ -180,7 +209,7 @@ class LLMAdapter:
             answer = ("**Peakfuel Shelf Pulse** is an enterprise quick-commerce visibility intelligence platform "
                       "built for D2C and FMCG brands.\n\n"
                       "**Core Capabilities:**\n"
-                      "1. **Continuous Dark-Store Crawling**: Monitors 1,848 cells across 12 dark stores in Bengaluru & Pune "
+                      "1. **Continuous Dark-Store Crawling**: Monitors 1,848 cells across 11 canonical dark stores in Bengaluru & Pune "
                       "for 12 high-priority health categories (protein bars, peanut butter, matcha, etc.).\n"
                       "2. **First-Screen Visibility (Slots 1–8)**: Measures exact shelf capture, separating earned organic rank "
                       "from paid sponsored placements.\n"
@@ -457,8 +486,43 @@ class LLMAdapter:
             "error": None
         }
 
+    def _post_with_retry(
+        self,
+        client: httpx.Client,
+        url: str,
+        json_payload: dict,
+        headers: dict,
+        max_retries: int = 5
+    ) -> httpx.Response:
+        """Execute HTTP POST with automatic retry and backoff on 429 Too Many Requests."""
+        for attempt in range(max_retries):
+            resp = client.post(url, json=json_payload, headers=headers)
+            if resp.status_code == 429:
+                retry_after_hdr = resp.headers.get("Retry-After")
+                wait_time = None
+                if retry_after_hdr:
+                    try:
+                        wait_time = float(retry_after_hdr)
+                    except (ValueError, TypeError):
+                        pass
+                if wait_time is None or wait_time <= 0:
+                    wait_time = min(30.0, (2.0 ** attempt) + random.uniform(1.0, 2.0))
+                else:
+                    wait_time = min(60.0, max(1.0, wait_time))
+
+                if attempt < max_retries - 1:
+                    logger.warning(
+                        f"Rate limit 429 hit from {self.provider}. Waiting {wait_time:.1f}s before retry (attempt {attempt+1}/{max_retries})..."
+                    )
+                    time.sleep(wait_time)
+                    continue
+            resp.raise_for_status()
+            return resp
+        resp.raise_for_status()
+        return resp
+
     def _call_gemini(self, query: str) -> Dict[str, Any]:
-        """Execute tool-calling with Google Gemini API."""
+        """Execute multi-turn tool-calling with Google Gemini API."""
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
 
         # Gemini tool declaration format
@@ -476,60 +540,51 @@ class LLMAdapter:
             {"role": "user", "parts": [{"text": query}]}
         ]
 
-        # First turn: model decides whether to call a tool
-        payload = {
-            "contents": contents,
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "tools": gemini_tools
-        }
-
         tool_calls_record = []
+        final_text = ""
+
         with httpx.Client(timeout=30.0) as client:
-            r = client.post(url, json=payload, headers=headers)
-            r.raise_for_status()
-            resp_data = r.json()
-
-            candidates = resp_data.get("candidates", [])
-            if not candidates:
-                return self._deterministic_fallback(query)
-
-            candidate = candidates[0]
-            parts = candidate.get("content", {}).get("parts", [])
-
-            # Check if function call requested
-            fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
-            if fn_calls:
-                fn_call = fn_calls[0]
-                fn_name = fn_call["name"]
-                fn_args = fn_call.get("args", {})
-
-                # Execute semantic tool
-                tool_result = self.executor.execute(fn_name, fn_args)
-                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
-
-                # Second turn: provide tool response back to model
-                contents.append(candidate["content"])
-                contents.append({
-                    "role": "function",
-                    "parts": [{
-                        "functionResponse": {
-                            "name": fn_name,
-                            "response": {"output": tool_result}
-                        }
-                    }]
-                })
-
-                payload_turn2 = {
+            for turn in range(6):
+                payload = {
                     "contents": contents,
                     "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
                     "tools": gemini_tools
                 }
-                r2 = client.post(url, json=payload_turn2, headers=headers)
-                r2.raise_for_status()
-                resp2 = r2.json()
-                final_text = resp2["candidates"][0]["content"]["parts"][0]["text"]
-            else:
-                final_text = parts[0].get("text", "")
+                r = self._post_with_retry(client, url, json_payload=payload, headers=headers)
+                resp_data = r.json()
+
+                candidates = resp_data.get("candidates", [])
+                if not candidates:
+                    break
+
+                candidate = candidates[0]
+                parts = candidate.get("content", {}).get("parts", [])
+
+                fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
+                if fn_calls:
+                    contents.append(candidate["content"])
+                    response_parts = []
+                    for fc in fn_calls:
+                        fn_name = fc["name"]
+                        fn_args = fc.get("args", {})
+                        tool_result = self.executor.execute(fn_name, fn_args)
+                        tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+                        resp_obj = {"name": fn_name, "response": {"output": tool_result}}
+                        if "id" in fc:
+                            resp_obj["id"] = fc["id"]
+                        response_parts.append({"functionResponse": resp_obj})
+
+                    # Next turn: provide function responses back to model with role 'user'
+                    contents.append({
+                        "role": "user",
+                        "parts": response_parts
+                    })
+                else:
+                    final_text = "".join(p.get("text", "") for p in parts if "text" in p)
+                    break
+
+        if not final_text and tool_calls_record:
+            final_text = json.dumps([t["result"] for t in tool_calls_record])
 
         return {
             "answer": final_text,
@@ -555,7 +610,7 @@ class LLMAdapter:
         final_text = ""
 
         with httpx.Client(timeout=30.0) as client:
-            for turn in range(4):
+            for turn in range(6):
                 payload = {
                     "model": self.model or "openai/gpt-oss-120b",
                     "messages": messages,
@@ -563,18 +618,17 @@ class LLMAdapter:
                     "temperature": 0.0,
                     "max_tokens": 1024
                 }
-                r = client.post(url, json=payload, headers=headers)
-                r.raise_for_status()
+                r = self._post_with_retry(client, url, json_payload=payload, headers=headers)
                 data = r.json()
                 msg = data["choices"][0]["message"]
 
                 if msg.get("tool_calls"):
+                    messages.append(msg)
                     for tc in msg["tool_calls"]:
                         fn_name = tc["function"]["name"]
                         fn_args = json.loads(tc["function"]["arguments"] or "{}")
                         tool_result = self.executor.execute(fn_name, fn_args)
                         tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
-                        messages.append(msg)
                         messages.append({
                             "role": "tool",
                             "tool_call_id": tc["id"],
@@ -607,28 +661,28 @@ class LLMAdapter:
 
         tool_calls_record = []
         with httpx.Client(timeout=30.0) as client:
-            r = client.post(url, json={"model": self.model, "messages": messages, "tools": tools}, headers=headers)
-            r.raise_for_status()
+            payload1 = {"model": self.model, "messages": messages, "tools": tools}
+            r = self._post_with_retry(client, url, json_payload=payload1, headers=headers)
             data = r.json()
             choice = data["choices"][0]["message"]
 
             if choice.get("tool_calls"):
-                t_call = choice["tool_calls"][0]
-                fn_name = t_call["function"]["name"]
-                fn_args = json.loads(t_call["function"]["arguments"] or "{}")
-
-                tool_result = self.executor.execute(fn_name, fn_args)
-                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
-
                 messages.append(choice)
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": t_call["id"],
-                    "content": json.dumps(tool_result)
-                })
+                for t_call in choice["tool_calls"]:
+                    fn_name = t_call["function"]["name"]
+                    fn_args = json.loads(t_call["function"]["arguments"] or "{}")
 
-                r2 = client.post(url, json={"model": self.model, "messages": messages}, headers=headers)
-                r2.raise_for_status()
+                    tool_result = self.executor.execute(fn_name, fn_args)
+                    tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": t_call["id"],
+                        "content": json.dumps(tool_result)
+                    })
+
+                payload2 = {"model": self.model, "messages": messages}
+                r2 = self._post_with_retry(client, url, json_payload=payload2, headers=headers)
                 final_text = r2.json()["choices"][0]["message"]["content"]
             else:
                 final_text = choice.get("content", "")
@@ -668,31 +722,32 @@ class LLMAdapter:
                 "messages": messages,
                 "tools": anthropic_tools
             }
-            r = client.post(url, json=payload, headers=headers)
-            r.raise_for_status()
+            r = self._post_with_retry(client, url, json_payload=payload, headers=headers)
             data = r.json()
 
             tool_uses = [c for c in data.get("content", []) if c.get("type") == "tool_use"]
             if tool_uses:
-                t_use = tool_uses[0]
-                fn_name = t_use["name"]
-                fn_args = t_use.get("input", {})
-
-                tool_result = self.executor.execute(fn_name, fn_args)
-                tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
-
                 messages.append({"role": "assistant", "content": data["content"]})
-                messages.append({
-                    "role": "user",
-                    "content": [{
+                tool_results_content = []
+                for t_use in tool_uses:
+                    fn_name = t_use["name"]
+                    fn_args = t_use.get("input", {})
+
+                    tool_result = self.executor.execute(fn_name, fn_args)
+                    tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+                    tool_results_content.append({
                         "type": "tool_result",
                         "tool_use_id": t_use["id"],
                         "content": json.dumps(tool_result)
-                    }]
+                    })
+
+                messages.append({
+                    "role": "user",
+                    "content": tool_results_content
                 })
 
-                r2 = client.post(url, json={"model": self.model, "max_tokens": 1024, "system": SYSTEM_PROMPT, "messages": messages}, headers=headers)
-                r2.raise_for_status()
+                payload2 = {"model": self.model, "max_tokens": 1024, "system": SYSTEM_PROMPT, "messages": messages}
+                r2 = self._post_with_retry(client, url, json_payload=payload2, headers=headers)
                 final_text = "".join([c.get("text", "") for c in r2.json().get("content", []) if c.get("type") == "text"])
             else:
                 final_text = "".join([c.get("text", "") for c in data.get("content", []) if c.get("type") == "text"])

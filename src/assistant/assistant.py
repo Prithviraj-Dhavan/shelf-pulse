@@ -45,5 +45,6 @@ class GroundedAssistant:
             "audit_trail": audit_trail,
             "has_llm_key": self.adapter.is_configured(),
             "provider": self.adapter.provider,
-            "model": self.adapter.model
+            "model": self.adapter.model,
+            "answered_by": response.get("answered_by", "fallback")
         }

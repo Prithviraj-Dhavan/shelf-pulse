@@ -95,6 +95,16 @@ class ToolExecutor:
 
     def execute(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         """Dispatch tool name to MetricsEngine method."""
+        # Tool name aliases for model flexibility
+        if name in ("get_dimensions", "dimensions"):
+            name = "list_dimensions"
+        elif name in ("get_movers", "get_lost_ground_movers", "lost_ground"):
+            name = "get_lost_ground"
+        elif name in ("get_competitors", "competitors"):
+            name = "get_competitor_shifts"
+        elif name in ("get_stockouts", "stockouts", "get_stock"):
+            name = "get_stock_issues"
+
         if name == "get_verdict":
             return self.metrics.get_verdict_line()
         elif name == "get_visibility":
