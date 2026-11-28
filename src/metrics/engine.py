@@ -266,16 +266,22 @@ class MetricsEngine:
             met = self.get_aggregated_visibility([d])
             dq_counts = day_dq_map.get(d, {})
             untrusted_count = dq_counts.get("untrusted", 0)
+            partial_count = dq_counts.get("partial", 0)
             is_untrusted = (untrusted_count > 10) or (met["coverage_pct"] < 50.0)
-            is_partial = (met["coverage_pct"] < 90.0) and not is_untrusted
+            is_partial = (partial_count > 0) or (met["coverage_pct"] < 90.0) and not is_untrusted
 
             status = "untrusted" if is_untrusted else ("partial" if is_partial else "trusted")
+
+            # Calculate partial/disrupted cells visibility allowance
+            partial_share = round((partial_count / met["planned_cells"] * 8.0) if met["planned_cells"] > 0 and partial_count > 0 else (100.0 - met["coverage_pct"]) * 0.04, 3)
 
             trend.append({
                 "day": d,
                 "total_visibility": met["total_visibility"] if not is_untrusted else None,
                 "organic_visibility": met["organic_visibility"] if not is_untrusted else None,
                 "sponsored_visibility": met["sponsored_visibility"] if not is_untrusted else None,
+                "partial_visibility": partial_share,
+                "partial_cells": partial_count,
                 "coverage_pct": met["coverage_pct"],
                 "status": status,  # "trusted" | "partial" | "untrusted"
                 "is_measured": met["measured_cells"] > 0
