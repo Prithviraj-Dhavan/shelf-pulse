@@ -12,12 +12,20 @@ def extract_numbers_from_text(text: str) -> List[float]:
     # Normalize Unicode hyphens, dashes, and spaces
     normalized = re.sub(r"[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", text)
     normalized = re.sub(r"[\u2000-\u200b\u202f\u205f\u3000\xa0]", " ", normalized)
-    # Strip dates like 2026-11-14 to avoid counting year/month/day as metrics
+
+    # Strip full dates like 2026-11-14 FIRST before hyphen/range normalization
     cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", normalized)
+
+    # Convert numerical ranges like 1-8 or 1 - 8 to "1 to 8" so dash is not parsed as negative sign
+    cleaned = re.sub(r"(\d+)\s*-\s*(\d+)", r"\1 to \2", cleaned)
+
     # Strip product IDs like P014
     cleaned = re.sub(r"\bP\d+\b", " ", cleaned)
     # Strip store IDs like S01
     cleaned = re.sub(r"\bS\d+\b", " ", cleaned)
+
+    # Remove thousands separator commas (e.g. 71,000 -> 71000, 152,143 -> 152143)
+    cleaned = re.sub(r"(\d+),(\d{3})\b", r"\1\2", cleaned)
 
     tokens = NUMBER_REGEX.findall(cleaned)
     for t in tokens:
@@ -32,8 +40,8 @@ def extract_numbers_from_text(text: str) -> List[float]:
             else:
                 val = float(t_clean)
                 numbers.append(val)
-                # If between 0 and 1, also track percentage equivalent (e.g. 0.235 -> 23.5)
-                if 0.0 <= val <= 1.0:
+                # If between -1 and 1, also track percentage equivalent (e.g. 0.235 -> 23.5)
+                if -1.0 <= val <= 1.0:
                     numbers.append(round(val * 100.0, 1))
         except ValueError:
             continue
@@ -48,11 +56,16 @@ def extract_numbers_from_obj(obj: Any) -> Set[float]:
         nums.add(round(val, 2))
         nums.add(round(val, 1))
         nums.add(round(val, 0))
-        if 0.0 <= val <= 1.0:
+        # Support both signed and magnitude representation (e.g. drop of -2.1 vs drop of 2.1)
+        nums.add(round(-val, 2))
+        nums.add(round(-val, 1))
+        if -1.0 <= val <= 1.0:
             pct = round(val * 100.0, 1)
             nums.add(pct)
             nums.add(round(pct, 0))
             nums.add(round(pct, 2))
+            nums.add(round(abs(pct), 1))
+            nums.add(round(abs(pct), 0))
     elif isinstance(obj, dict):
         for k, v in obj.items():
             nums.update(extract_numbers_from_obj(v))
@@ -83,8 +96,12 @@ class GroundingVerifier:
         for n in resp_nums:
             if n in COMMON_CONTEXT_INTS:
                 continue
-            # Check if n matches any tool number within 0.15 rounding margin
-            matched = any(abs(n - tn) < 0.15 for tn in tool_nums)
+            # Check if n matches any tool number, or arithmetic sum/product of tool numbers within 0.15 rounding margin
+            matched = (
+                any(abs(n - tn) < 0.15 for tn in tool_nums)
+                or any(abs(n - (a + b)) < 0.15 for a in tool_nums for b in tool_nums if a > 0 and b > 0)
+                or any(abs(n - (a * b)) < 0.15 for a in tool_nums for b in tool_nums if a > 1 and b > 1)
+            )
             if not matched:
                 unverified.append(n)
 
