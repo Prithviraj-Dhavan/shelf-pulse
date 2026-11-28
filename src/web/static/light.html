@@ -612,6 +612,7 @@
       const htmlElem = document.documentElement;
 
       let currentTrendData = [];
+      let activeAttributionFilter = 'all';
 
       function applyTheme(isDark) {
         if (isDark) {
@@ -1011,8 +1012,6 @@
       }
 
       // 5. Attribution filter pills logic (Persistent State across background polling)
-      let activeAttributionFilter = 'all';
-
       function applyAttributionFilter(filter) {
         activeAttributionFilter = filter || 'all';
         const isDark = htmlElem.classList.contains('dark');
