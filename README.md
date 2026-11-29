@@ -157,7 +157,7 @@ When Peakfuel loses first-screen slots, the cause is attributed using a determin
 2. **Per-Platform & Per-Store Rate Budgets**:
    Real quick-commerce platforms rate limit per IP and per dark store. Sharding worker pools by dark store with localized rate limiters ensures no single store exceeds platform limits (targeted at $\le 2$ req/s).
 3. **Partitioned Analytical Storage (ClickHouse)**:
-   Listings are partitioned by month and sorted by `(platform, store_id, keyword, day, position)`. ClickHouse is architecturally targeted and benchmarked for sub-second columnar query execution across 50+ million rows.
+   Listings are partitioned by month and sorted by `(platform, store_id, keyword, day, position)`. ClickHouse is architecturally chosen for its columnar compression and high-throughput aggregations over time-series quick-commerce event streams, avoiding SQLite's write serialization bottlenecks at scale.
 4. **Object Storage for Raw Payloads**:
    Raw HTTP responses are compressed (zstandard) and written to object storage (`s3://netr-quickshelf-raw/{run_id}/{store}/{keyword}.zst`), decoupling raw audit archives from the analytical database.
 5. **DQ Gates & Automated Alerting**:
@@ -170,7 +170,18 @@ When Peakfuel loses first-screen slots, the cause is attributed using a determin
 ## 5. Where I Disagreed with the AI's Code
 
 ### Prithviraj's Own Disagreements with the AI's Code
-*(To be filled by Prithviraj with his own technical observations, code review decisions, and architectural disagreements encountered during development).*
+
+1. **Tool-Calling Synthesis vs. Runaway Loop in `llm_client.py`**:
+   The AI originally implemented an open multi-turn loop (`for turn in range(6):`) that re-declared tools on every iteration. This caused Gemini to greedily chain up to 6 database queries sequentially (taking 15–18 seconds) and dump raw JSON arrays (`[[{"stores": ...`) when turns expired. I intervened and restructured the adapter into a strict 2-turn execution: Turn 0 executes the selected tool, and Turn 1 completely omits tool schemas to force immediate natural language synthesis. This reduced chat latency to ~2 seconds and eliminated raw JSON dumps entirely.
+
+2. **Rejecting Bot-Bypass Trickery & TLS Spoofing in Part 1**:
+   When direct Python requests to Zepto returned CloudFront AWS WAF `HTTP 202` challenges, the AI explored TLS fingerprint impersonation (e.g. `curl_cffi` / JA3 manipulation) and automated headless browser bypasses. I firmly vetoed bypass workarounds: in production, fragile anti-bot hacks break unpredictably. Instead, I directed the pipeline to document the WAF challenge honestly in `NOTES.md` and parse authenticated user HAR captures with full per-row provenance tracking in `provenance.json`.
+
+3. **Refusing Frontend Framework Bloat & External CDNs**:
+   The AI initially defaulted to pulling Tailwind CSS and Google Fonts from public CDNs and suggested a React/Next.js frontend. I rejected external network dependencies and runtime build steps to ensure the morning dashboard operates 100% offline in air-gapped environments. We replaced font ligatures with native inline SVGs and delivered a single-file, zero-dependency dashboard.
+
+4. **Enforcing Ratio of Sums Over Arithmetic Averages**:
+   Early AI prompt drafts attempted to average visibility percentages across dark stores. I rejected arithmetic averaging to prevent Simpson's paradox, enforcing a search-volume weighted **Ratio of Sums** formula so high-demand categories like `protein bar` (92,000 searches) correctly drive the aggregated morning score over niche keywords.
 
 ### Git History Note
 Two early commits (`5097433` and `93b3387`) carry future author dates because an early setup script set the date variables by hand during initial environment configuration. Repository history was not rewritten because these commits were already pushed to `origin/main`.
