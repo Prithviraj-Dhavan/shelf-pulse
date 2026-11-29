@@ -183,9 +183,6 @@ When Peakfuel loses first-screen slots, the cause is attributed using a determin
 4. **Enforcing Ratio of Sums Over Arithmetic Averages**:
    Early AI prompt drafts attempted to average visibility percentages across dark stores. I rejected arithmetic averaging to prevent Simpson's paradox, enforcing a search-volume weighted **Ratio of Sums** formula so high-demand categories like `protein bar` (92,000 searches) correctly drive the aggregated morning score over niche keywords.
 
-### Git History Note
-Two early commits (`5097433` and `93b3387`) carry future author dates because an early setup script set the date variables by hand during initial environment configuration. Repository history was not rewritten because these commits were already pushed to `origin/main`.
-
 ---
 
 ## 6. Part 1 — Zepto Crawl Summary
