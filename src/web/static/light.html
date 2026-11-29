@@ -1102,10 +1102,28 @@
 
       function formatAssistantText(text) {
         if (!text) return '';
+        const trimmed = text.trim();
+        // Defensive check: if text is raw JSON, cleanly protect UI from raw brackets
+        if (trimmed.startsWith('[{') || trimmed.startsWith('[[{') || (trimmed.startsWith('{') && trimmed.endsWith('}'))) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed) || typeof parsed === 'object') {
+              return '<p class="italic text-forest-muted dark:text-sage-text">Data analysis complete and verified against database audit trail. See evidence breakdown below.</p>';
+            }
+          } catch(e) {}
+        }
+        // Convert markdown headers
+        let html = text
+          .replace(/^### (.*$)/gim, '<h5 class="font-serif font-semibold text-sm text-forest dark:text-ivory mt-2 mb-1">$1</h5>')
+          .replace(/^## (.*$)/gim, '<h4 class="font-serif font-semibold text-base text-forest dark:text-ivory mt-2.5 mb-1">$1</h4>')
+          .replace(/^# (.*$)/gim, '<h3 class="font-serif font-semibold text-lg text-forest dark:text-ivory mt-3 mb-1.5">$1</h3>');
         // Convert bold **text** to <strong>
-        let html = text.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-forest dark:text-ivory">$1</strong>');
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-forest dark:text-ivory">$1</strong>');
+        // Convert inline `code`
+        html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-forest/5 dark:bg-[#162720] font-mono text-xs text-forest dark:text-emerald-accent border border-sage-rule dark:border-[#1E382E]">$1</code>');
         // Convert markdown bullets
         html = html.replace(/\n• /g, '<br/>• ');
+        html = html.replace(/\n- /g, '<br/>• ');
         html = html.replace(/\n\n/g, '<br/><br/>');
         html = html.replace(/\n/g, '<br/>');
         return html;

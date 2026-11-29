@@ -29,13 +29,20 @@ def run_resume_demo(base_url="http://127.0.0.1:8765", start_day="2026-11-14", en
 
     # Ensure mock server is running if targeting local port
     server_proc = None
+    sub_env = {**os.environ, "PYTHONPATH": ".", "NO_PROXY": "*", "no_proxy": "*"}
     if "127.0.0.1:8765" in base_url or "localhost:8765" in base_url:
         try:
-            httpx.get(f"{base_url}/health", timeout=1.0)
+            httpx.get(f"{base_url}/health", timeout=1.0, trust_env=False)
         except Exception:
             print(f"Mock server at {base_url} is not running. Launching quickshelf_mock.py...")
-            server_proc = subprocess.Popen([sys.executable, "quickshelf_mock.py"])
-            time.sleep(1.5)
+            server_proc = subprocess.Popen([sys.executable, "quickshelf_mock.py"], env=sub_env)
+            for _ in range(30):
+                time.sleep(0.2)
+                try:
+                    if httpx.get(f"{base_url}/health", timeout=1.0, trust_env=False).status_code == 200:
+                        break
+                except Exception:
+                    pass
 
     clean_db = Path("data/demo_clean.db")
     resume_db = Path("data/demo_resume.db")

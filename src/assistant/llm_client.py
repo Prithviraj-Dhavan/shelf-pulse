@@ -538,7 +538,7 @@ class LLMAdapter:
         return resp
 
     def _call_gemini(self, query: str) -> Dict[str, Any]:
-        """Execute multi-turn tool-calling with Google Gemini API."""
+        """Execute fast, grounded 2-turn tool-calling with Google Gemini API."""
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
 
         # Gemini tool declaration format
@@ -560,25 +560,27 @@ class LLMAdapter:
         final_text = ""
 
         with httpx.Client(timeout=30.0) as client:
-            for turn in range(6):
-                payload = {
-                    "contents": contents,
-                    "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-                    "tools": gemini_tools
+            # Turn 1: Model decides which tool(s) to call
+            payload1 = {
+                "contents": contents,
+                "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                "tools": gemini_tools,
+                "generationConfig": {
+                    "temperature": 0.0,
+                    "maxOutputTokens": 800
                 }
-                r = self._post_with_retry(client, url, json_payload=payload, headers=headers)
-                resp_data = r.json()
+            }
+            r1 = self._post_with_retry(client, url, json_payload=payload1, headers=headers)
+            resp_data1 = r1.json()
 
-                candidates = resp_data.get("candidates", [])
-                if not candidates:
-                    break
+            candidates1 = resp_data1.get("candidates", [])
+            if candidates1:
+                candidate1 = candidates1[0]
+                parts1 = candidate1.get("content", {}).get("parts", [])
+                fn_calls = [p["functionCall"] for p in parts1 if "functionCall" in p]
 
-                candidate = candidates[0]
-                parts = candidate.get("content", {}).get("parts", [])
-
-                fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
                 if fn_calls:
-                    contents.append(candidate["content"])
+                    contents.append(candidate1["content"])
                     response_parts = []
                     for fc in fn_calls:
                         fn_name = fc["name"]
@@ -590,17 +592,36 @@ class LLMAdapter:
                             resp_obj["id"] = fc["id"]
                         response_parts.append({"functionResponse": resp_obj})
 
-                    # Next turn: provide function responses back to model with role 'user'
+                    # Add tool execution outputs back with role 'user'
                     contents.append({
                         "role": "user",
                         "parts": response_parts
                     })
-                else:
-                    final_text = "".join(p.get("text", "") for p in parts if "text" in p)
-                    break
 
-        if not final_text and tool_calls_record:
-            final_text = json.dumps([t["result"] for t in tool_calls_record])
+                    # Turn 2: Synthesize answer. Omit tools so model writes natural language response directly!
+                    payload2 = {
+                        "contents": contents,
+                        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + "\nSynthesize a clear, concise executive summary in natural English (with bolding and bullets) directly answering the question using the tool data. Do NOT return raw JSON."}]},
+                        "generationConfig": {
+                            "temperature": 0.1,
+                            "maxOutputTokens": 800
+                        }
+                    }
+                    r2 = self._post_with_retry(client, url, json_payload=payload2, headers=headers)
+                    resp_data2 = r2.json()
+                    candidates2 = resp_data2.get("candidates", [])
+                    if candidates2:
+                        parts2 = candidates2[0].get("content", {}).get("parts", [])
+                        final_text = "".join(p.get("text", "") for p in parts2 if "text" in p)
+                else:
+                    final_text = "".join(p.get("text", "") for p in parts1 if "text" in p)
+
+        # Fallback safety: NEVER output raw JSON!
+        if not final_text or not final_text.strip():
+            fb = self._deterministic_fallback(query)
+            final_text = fb.get("answer", "")
+            if not tool_calls_record and fb.get("tool_calls"):
+                tool_calls_record = fb.get("tool_calls", [])
 
         return {
             "answer": final_text,
@@ -626,33 +647,47 @@ class LLMAdapter:
         final_text = ""
 
         with httpx.Client(timeout=30.0) as client:
-            for turn in range(6):
-                payload = {
+            payload1 = {
+                "model": self.model or "openai/gpt-oss-120b",
+                "messages": messages,
+                "tools": tools,
+                "temperature": 0.0,
+                "max_tokens": 800
+            }
+            r1 = self._post_with_retry(client, url, json_payload=payload1, headers=headers)
+            data1 = r1.json()
+            choice1 = data1["choices"][0]["message"]
+
+            if choice1.get("tool_calls"):
+                messages.append(choice1)
+                for tc in choice1["tool_calls"]:
+                    fn_name = tc["function"]["name"]
+                    fn_args = json.loads(tc["function"]["arguments"] or "{}")
+                    tool_result = self.executor.execute(fn_name, fn_args)
+                    tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc["id"],
+                        "content": json.dumps(tool_result)
+                    })
+
+                # Turn 2: Synthesize without tools
+                payload2 = {
                     "model": self.model or "openai/gpt-oss-120b",
                     "messages": messages,
-                    "tools": tools,
-                    "temperature": 0.0,
-                    "max_tokens": 1024
+                    "temperature": 0.1,
+                    "max_tokens": 800
                 }
-                r = self._post_with_retry(client, url, json_payload=payload, headers=headers)
-                data = r.json()
-                msg = data["choices"][0]["message"]
+                r2 = self._post_with_retry(client, url, json_payload=payload2, headers=headers)
+                final_text = r2.json()["choices"][0]["message"].get("content", "")
+            else:
+                final_text = choice1.get("content", "")
 
-                if msg.get("tool_calls"):
-                    messages.append(msg)
-                    for tc in msg["tool_calls"]:
-                        fn_name = tc["function"]["name"]
-                        fn_args = json.loads(tc["function"]["arguments"] or "{}")
-                        tool_result = self.executor.execute(fn_name, fn_args)
-                        tool_calls_record.append({"tool": fn_name, "args": fn_args, "result": tool_result})
-                        messages.append({
-                            "role": "tool",
-                            "tool_call_id": tc["id"],
-                            "content": json.dumps(tool_result)
-                        })
-                else:
-                    final_text = msg.get("content", "")
-                    break
+        if not final_text or not final_text.strip():
+            fb = self._deterministic_fallback(query)
+            final_text = fb.get("answer", "")
+            if not tool_calls_record and fb.get("tool_calls"):
+                tool_calls_record = fb.get("tool_calls", [])
 
         return {
             "answer": final_text,
@@ -676,6 +711,7 @@ class LLMAdapter:
         ]
 
         tool_calls_record = []
+        final_text = ""
         with httpx.Client(timeout=30.0) as client:
             payload1 = {"model": self.model, "messages": messages, "tools": tools}
             r = self._post_with_retry(client, url, json_payload=payload1, headers=headers)
@@ -699,9 +735,15 @@ class LLMAdapter:
 
                 payload2 = {"model": self.model, "messages": messages}
                 r2 = self._post_with_retry(client, url, json_payload=payload2, headers=headers)
-                final_text = r2.json()["choices"][0]["message"]["content"]
+                final_text = r2.json()["choices"][0]["message"].get("content", "")
             else:
                 final_text = choice.get("content", "")
+
+        if not final_text or not final_text.strip():
+            fb = self._deterministic_fallback(query)
+            final_text = fb.get("answer", "")
+            if not tool_calls_record and fb.get("tool_calls"):
+                tool_calls_record = fb.get("tool_calls", [])
 
         return {
             "answer": final_text,
@@ -729,6 +771,7 @@ class LLMAdapter:
 
         messages = [{"role": "user", "content": query}]
         tool_calls_record = []
+        final_text = ""
 
         with httpx.Client(timeout=30.0) as client:
             payload = {
@@ -767,6 +810,12 @@ class LLMAdapter:
                 final_text = "".join([c.get("text", "") for c in r2.json().get("content", []) if c.get("type") == "text"])
             else:
                 final_text = "".join([c.get("text", "") for c in data.get("content", []) if c.get("type") == "text"])
+
+        if not final_text or not final_text.strip():
+            fb = self._deterministic_fallback(query)
+            final_text = fb.get("answer", "")
+            if not tool_calls_record and fb.get("tool_calls"):
+                tool_calls_record = fb.get("tool_calls", [])
 
         return {
             "answer": final_text,
