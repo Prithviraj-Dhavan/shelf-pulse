@@ -207,8 +207,8 @@ Live 5-query chat proof: [`eval/ui_chat_proof.json`](file:///d:/Netr%20Assignmen
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Google Gemini** | `gemini-3.5-flash-lite` | Live API | 45 | 35 | 10 | 0 | **100.0%** (45/45) | **PASS**: Full multi-turn tool calling, 0 failures, 100% grounded under `EVAL_REQUIRE_LLM=1`. |
 | **Groq** | `llama-3.3-70b-versatile` | Live API | 45 | Untested (Throttled) | - | - | N/A | **THROTTLED**: Free-tier rate limits returned HTTP 429; safely routed to deterministic fallback. |
-| **OpenAI** | `gpt-4o` | Unit Mock | 26 | N/A | N/A | N/A | **100.0%** (Mock) | **VERIFIED VIA MOCK**: Tested via `tests/test_adapters.py` with mocked OpenAI function calling. |
-| **Anthropic** | `claude-3-5-sonnet` | Unit Mock | 26 | N/A | N/A | N/A | **100.0%** (Mock) | **VERIFIED VIA MOCK**: Tested via `tests/test_adapters.py` with mocked Claude tool use blocks. |
+| **OpenAI** | `gpt-4o` | Unit Mock | 27 | N/A | N/A | N/A | **100.0%** (Mock) | **VERIFIED VIA MOCK**: Tested via `tests/test_adapters.py` with mocked OpenAI function calling. |
+| **Anthropic** | `claude-3-5-sonnet` | Unit Mock | 27 | N/A | N/A | N/A | **100.0%** (Mock) | **VERIFIED VIA MOCK**: Tested via `tests/test_adapters.py` with mocked Claude tool use blocks. |
 | **Deterministic Fallback** | Semantic Engine | Local SQLite | 45 | 0 | 10 | 35 | **100.0%** (45/45) | **PASS**: Instant (<5ms), 100% offline, zero network or API key required. |
 
 ### UI Fallback Visibility
