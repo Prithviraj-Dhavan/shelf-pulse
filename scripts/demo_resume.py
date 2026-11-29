@@ -16,7 +16,7 @@ from pathlib import Path
 
 def get_health_stats(base_url="http://127.0.0.1:8765"):
     try:
-        r = httpx.get(f"{base_url}/health", timeout=5.0)
+        r = httpx.get(f"{base_url}/health", timeout=5.0, trust_env=False)
         return r.json().get("stats", {})
     except Exception:
         return {}
@@ -40,7 +40,7 @@ def run_resume_demo(base_url="http://127.0.0.1:8765", start_day="2026-11-14", en
 
     # Step 1: Clean uninterrupted reference crawl
     print("\n[Step 1/4] Running clean uninterrupted reference crawl...")
-    sub_env = {**os.environ, "PYTHONPATH": "."}
+    sub_env = {**os.environ, "PYTHONPATH": ".", "NO_PROXY": "*", "no_proxy": "*"}
     cmd_clean = [
         sys.executable, "src/crawler/crawler.py",
         "--base-url", base_url,

@@ -1,6 +1,6 @@
 {
   "benchmark_version": "1.0",
-  "timestamp": "2026-11-28T15:48:17Z",
+  "timestamp": "2026-11-28T20:08:11Z",
   "total": 45,
   "passed": 45,
   "failed": 0,
@@ -1011,7 +1011,7 @@
       "id": "lost_06",
       "category": "lost_ground",
       "question": "Which keyword saw the sharpest decline in positions 1-8?",
-      "answer": "**Why First-Screen (Slots 1\u20138)?**\n\nOn quick-commerce mobile interfaces (e.g. Zepto, Blinkit, Instamart):\n\u2022 The top 8 search results fit directly in the viewport above the fold on mobile screens.\n\u2022 Industry telemetry indicates that **80%+ of add-to-cart clicks** occur within these first 8 positions.\n\u2022 Falling to position 9 or below dramatically drops click-through rates by up to 75%.",
+      "answer": "**Why First-Screen (Slots 1\u20138)?**\n\nOn QuickShelf and quick-commerce mobile platforms (Blinkit, Zepto, Instamart):\n\u2022 Positions 1\u20138 represent the 'first screen' of search results visible above the fold on mobile viewports.\n\u2022 Per BACKGROUND.md, shoppers type a query (e.g. 'protein bar'), scroll a little, and add to cart; products the shopper never sees almost never get bought.\n\u2022 Position 20 is worth close to nothing, making slots 1\u20138 the critical window for brand discovery and sales.",
       "passed": true,
       "grounded": true,
       "unverified_numbers": [],

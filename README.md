@@ -76,7 +76,10 @@ export LLM_MODEL="gemini-2.5-flash"     # Options: gemini-2.5-flash | gpt-4o-min
 - **Ratio of Sums with Search Volume Weighting**:
   $$\text{Aggregated Visibility} = \frac{\sum_{\text{cells}} (\text{Peakfuel slots in 1-8}) \times \text{monthly\_searches}_k}{\sum_{\text{cells}} 8 \times \text{monthly\_searches}_k}$$
   High-volume search terms like `protein bar` (92,000 monthly searches) carry proportionally higher commercial weight than niche terms like `matcha powder` (2,400).
-- **Canonical Store De-duplication**: Stores S03 (Indiranagar) and S07 (Indiranagar 100ft Rd) share identical coordinates and exhibit identical SERP listings. They are de-duplicated via `canonical_store` mapping to prevent double-counting that trade area.
+- **Canonical Store De-duplication & Cell Count**:
+  The platform exposes 12 raw dark-store identifiers (7 in Bengaluru, 5 in Pune). Our data quality engine dynamically discovers that store S07 ("Indiranagar 100ft Rd", Bengaluru) shares identical latitude and longitude coordinates (`12.9784, 77.6408`) and 100% identical SERP ranking fingerprints with store S03 ("Indiranagar", Bengaluru). S07 is therefore resolved as an alias of S03, yielding **11 distinct canonical physical dark stores** (6 in Bengaluru, 5 in Pune).
+  Over the 14-day observation window across all 12 tracked keywords, the total monitored universe is:
+  $$\text{Total Monitored Cells} = 14 \text{ days} \times 11 \text{ canonical dark stores} \times 12 \text{ keywords} = 1,848 \text{ cells}.$$
 - **Strict Trust Isolation**: Missing or unmeasured cells are **never** shown as zero. They are excluded from both numerator and denominator, with coverage percentage reported alongside every metric.
 
 ### 2.4 Cause Attribution Hierarchy
@@ -174,6 +177,9 @@ Documented verbatim in [`AI_LOG.md`](file:///d:/Netr%20Assignment/AI_LOG.md):
 4. **Upstream 502 Partial Retention**: AI initially considered failing the whole task when page 2 returned 502. Corrected to mark the task `partial` while preserving Page 1 first-screen listings in the database, ensuring zero visibility data is lost for positions 1–8.
 5. **Duplicate Store Alias Mapping**: AI initially aggregated stores by raw store ID, giving the duplicated Indiranagar store twice the weight. Corrected by discovering identical coordinates and SERP fingerprints dynamically, establishing `canonical_store` resolution.
 6. **Numeric Grounding Verifier Collection Bounds**: AI's initial verifier only inspected scalar leaf nodes in tool JSON, causing dimension count questions (e.g. "12 stores") to fail grounding checks. Corrected by explicitly including collection lengths and metadata counts.
+7. **Local Proxy Loopback Interception**: AI initially created bare `httpx.Client()` instances without `trust_env=False`. When running inside sandboxed or enterprise environments with an `HTTP_PROXY` configured, local loopback requests to `127.0.0.1:8765` were routed through the proxy and rejected with HTTP 400. Corrected by setting `trust_env=False` across all local clients and adding `NO_PROXY=*`.
+8. **Unicode Non-Breaking Hyphens in Date Parsing**: AI's initial numeric grounding verifier used standard ASCII `-` matching for date stripping. Modern LLMs frequently emit Unicode non-breaking hyphens (`\u2011`) in date ranges (e.g. `2026‑11‑13`), causing the date to be split into ungrounded year and day tokens. Corrected by normalizing Unicode hyphens and dashes prior to extraction.
+9. **Offline Asset Bundling vs CDN**: AI initially linked external Tailwind CDN without local fallback, causing the dashboard layout to break in air-gapped or offline environments. Corrected by bundling `tailwind.min.js` locally in `/static` with automated fallback.
 
 ---
 

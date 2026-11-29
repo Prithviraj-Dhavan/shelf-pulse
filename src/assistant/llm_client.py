@@ -224,10 +224,10 @@ class LLMAdapter:
 
         if any(w in q for w in ["what is first screen", "what is first-screen", "why slots 1 to 8", "why 8 slots", "positions 1-8"]):
             answer = ("**Why First-Screen (Slots 1–8)?**\n\n"
-                      "On quick-commerce mobile interfaces (e.g. Zepto, Blinkit, Instamart):\n"
-                      "• The top 8 search results fit directly in the viewport above the fold on mobile screens.\n"
-                      "• Industry telemetry indicates that **80%+ of add-to-cart clicks** occur within these first 8 positions.\n"
-                      "• Falling to position 9 or below dramatically drops click-through rates by up to 75%.")
+                      "On QuickShelf and quick-commerce mobile platforms (Blinkit, Zepto, Instamart):\n"
+                      "• Positions 1–8 represent the 'first screen' of search results visible above the fold on mobile viewports.\n"
+                      "• Per BACKGROUND.md, shoppers type a query (e.g. 'protein bar'), scroll a little, and add to cart; products the shopper never sees almost never get bought.\n"
+                      "• Position 20 is worth close to nothing, making slots 1–8 the critical window for brand discovery and sales.")
             return {"answer": answer, "tool_calls": [], "grounded": True, "error": None}
 
         if any(w in q for w in ["difference between organic and sponsored", "organic vs sponsored", "owned vs rented"]):

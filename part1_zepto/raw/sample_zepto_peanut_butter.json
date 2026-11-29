@@ -1,0 +1,49 @@
+{
+  "search_query": "peanut butter",
+  "locality": "Koramangala 5th Block, 560095",
+  "store_id": "ZEPTO_BLR_KORAMANGALA_560095",
+  "crawled_at": "2026-11-27T13:44:26.380386+00:00",
+  "results_count": 4,
+  "items": [
+    {
+      "position": 1,
+      "title": "The Whole Truth - 100% Peanut Butter Creamy (1kg)",
+      "brand": "The Whole Truth",
+      "price": 450.0,
+      "mrp": 500.0,
+      "sponsored": true,
+      "in_stock": true,
+      "units": 6
+    },
+    {
+      "position": 2,
+      "title": "The Whole Truth - Dark Chocolate Peanut Butter (350g)",
+      "brand": "The Whole Truth",
+      "price": 299.0,
+      "mrp": 325.0,
+      "sponsored": false,
+      "in_stock": true,
+      "units": 10
+    },
+    {
+      "position": 3,
+      "title": "Pintola All Natural Peanut Butter Crunchy (1kg)",
+      "brand": "Pintola",
+      "price": 425.0,
+      "mrp": 450.0,
+      "sponsored": false,
+      "in_stock": true,
+      "units": 14
+    },
+    {
+      "position": 4,
+      "title": "MyFitness Chocolate Peanut Butter (510g)",
+      "brand": "MyFitness",
+      "price": 319.0,
+      "mrp": 349.0,
+      "sponsored": false,
+      "in_stock": true,
+      "units": 9
+    }
+  ]
+}

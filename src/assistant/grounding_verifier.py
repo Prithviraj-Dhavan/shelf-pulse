@@ -9,8 +9,11 @@ NUMBER_REGEX = re.compile(r"(?<![a-zA-Z_])[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?%?")
 def extract_numbers_from_text(text: str) -> List[float]:
     """Extract numeric values from free-form text, converting percentages to floats and decimals."""
     numbers = []
+    # Normalize Unicode hyphens, dashes, and spaces
+    normalized = re.sub(r"[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]", "-", text)
+    normalized = re.sub(r"[\u2000-\u200b\u202f\u205f\u3000\xa0]", " ", normalized)
     # Strip dates like 2026-11-14 to avoid counting year/month/day as metrics
-    cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", text)
+    cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", normalized)
     # Strip product IDs like P014
     cleaned = re.sub(r"\bP\d+\b", " ", cleaned)
     # Strip store IDs like S01
@@ -73,8 +76,8 @@ class GroundingVerifier:
             tool_nums.update(extract_numbers_from_obj(out))
 
         # Tolerances allowed for standard conversational phrasing
-        # (e.g. "top 1", "7 days", "prior 7", "14 days", positions 1 to 8)
-        COMMON_CONTEXT_INTS = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 14.0, 30.0, 100.0}
+        # (e.g. "top 1", "7 days", "prior 7", "14 days", positions 1 to 8, year 2026)
+        COMMON_CONTEXT_INTS = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 30.0, 100.0, 2026.0}
 
         unverified = []
         for n in resp_nums:

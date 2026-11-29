@@ -73,7 +73,7 @@ class QuickShelfCrawler:
         self.limit = limit
 
         self.rate_limiter = RateLimiter(target_rate=rate_limit, burst_capacity=rate_limit)
-        self.client = httpx.Client(base_url=self.base_url, timeout=15.0)
+        self.client = httpx.Client(base_url=self.base_url, timeout=15.0, trust_env=False)
         self.run_id = f"run_{int(time.time())}"
 
         init_db(self.db_path)
@@ -329,7 +329,7 @@ class QuickShelfCrawler:
         def worker(task_tuple):
             sid, kw, dy = task_tuple
             # Thread-local httpx client
-            with httpx.Client(base_url=self.base_url, timeout=15.0) as local_client:
+            with httpx.Client(base_url=self.base_url, timeout=15.0, trust_env=False) as local_client:
                 return self.execute_task(local_client, sid, kw, dy)
 
         with ThreadPoolExecutor(max_workers=self.workers, thread_name_prefix="crawl-worker") as executor:
