@@ -91,6 +91,62 @@ def chat(req: ChatRequest):
     result = assistant.ask(req.query.strip())
     return JSONResponse(result)
 
+@app.get("/api/zepto")
+def get_zepto_data():
+    """Endpoint delivering the Part 1 Zepto live/HAR extracted dataset and metrics."""
+    csv_path = PROJECT_ROOT / "part1_zepto/output/zepto_results.csv"
+    prov_path = PROJECT_ROOT / "part1_zepto/output/provenance.json"
+    if not csv_path.exists():
+        raise HTTPException(status_code=404, detail="Zepto dataset not found.")
+    
+    import csv, json
+    rows = []
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            rows.append(r)
+            
+    prov = {}
+    if prov_path.exists():
+        try:
+            with open(prov_path, "r", encoding="utf-8") as f:
+                prov = json.load(f)
+        except Exception:
+            pass
+            
+    total_rows = len(rows)
+    localities = sorted(list(set(r["locality"] for r in rows)))
+    keywords = sorted(list(set(r["keyword"] for r in rows)))
+    stores = sorted(list(set(r["store_id"] for r in rows)))
+    sponsored_count = sum(1 for r in rows if r.get("sponsored (yes/no)", "").lower() in ["yes", "true", "1"])
+    organic_count = total_rows - sponsored_count
+    units_populated = sum(1 for r in rows if r.get("units available", "").strip() != "")
+    
+    by_locality = {}
+    for loc in localities:
+        loc_rows = [r for r in rows if r["locality"] == loc]
+        by_locality[loc] = {
+            "total_rows": len(loc_rows),
+            "distinct_stores": list(set(r["store_id"] for r in loc_rows)),
+            "keywords": list(set(r["keyword"] for r in loc_rows))
+        }
+
+    return JSONResponse({
+        "status": "ok",
+        "total_records": total_rows,
+        "total_searches": len(localities) * len(keywords),
+        "localities": localities,
+        "keywords": keywords,
+        "distinct_stores": stores,
+        "by_locality": by_locality,
+        "sponsored_count": sponsored_count,
+        "organic_count": organic_count,
+        "units_available_populated": units_populated,
+        "source_mode": prov.get("summary", {}).get("source_mode", "har_replay"),
+        "sample_records": rows[:30]
+    })
+
+
 # Mount static assets if needed
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

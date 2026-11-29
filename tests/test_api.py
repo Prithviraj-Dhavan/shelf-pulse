@@ -70,3 +70,14 @@ def test_chat_api_adversarial_spend_refusal():
     assert response.status_code == 200
     data = response.json()
     assert "does not track ad spend" in data["answer"].lower()
+
+def test_get_zepto_api_data():
+    response = client.get("/api/zepto")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "ok"
+    assert data["total_records"] == 1155
+    assert data["units_available_populated"] == 1155
+    assert data["total_searches"] == 30
+    assert len(data["localities"]) == 3
+
