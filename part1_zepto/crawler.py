@@ -1,25 +1,32 @@
-"""Zepto Live / Session Replay Crawler for Part 1.
-Discovers and calls Zepto search endpoints directly via httpx, extracting:
-- locality, keyword, position, product, brand, sponsored (yes/no), price, in stock, units available, store_id, crawled_at
-Accepts live session headers/cookies via config/session.json or extracts directly from raw/zepto_session.har.
+"""Zepto Reverse-Engineered Crawler for Part 1.
+Calls Zepto's BFF search service directly via httpx (no browser), with location routing,
+pagination, polite rate limiting, retries, checkpoint resumption, and HAR ingestion support.
 """
 import os
 import sys
 import json
 import csv
 import time
-import re
+import uuid
+import random
+import argparse
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 import httpx
 
-CONFIG_DIR = Path(__file__).parent / "config"
-RAW_DIR = Path(__file__).parent / "raw"
-OUTPUT_DIR = Path(__file__).parent / "output"
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logger = logging.getLogger("zepto_crawler")
 
-RAW_DIR.mkdir(parents=True, exist_ok=True)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+RAW_DIR = Path(__file__).resolve().parent / "raw"
+DOCS_DIR = Path(__file__).resolve().parent / "docs"
+
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
 CSV_COLUMNS = [
     "locality",
@@ -35,329 +42,437 @@ CSV_COLUMNS = [
     "crawled_at"
 ]
 
+LOCALITIES = [
+    {
+        "locality": "Koramangala 5th Block, 560095",
+        "short_name": "Koramangala",
+        "store_id": "796c71f3-568e-4d6d-8767-87285ad4f23a",
+        "store_ids": "796c71f3-568e-4d6d-8767-87285ad4f23a,843e630a-7896-462d-b7cf-712140483ed3",
+        "store_etas": json.dumps({"796c71f3-568e-4d6d-8767-87285ad4f23a": 13, "843e630a-7896-462d-b7cf-712140483ed3": 24}),
+        "store_serviceability": json.dumps({
+            "data": {
+                "592ccd16-8648-49d7-b9cc-550635594751": {"cost": 11457, "eta": 24, "type": "TERTIARY_STORE"},
+                "796c71f3-568e-4d6d-8767-87285ad4f23a": {"cost": 747, "eta": 13, "type": "PRIMARY_STORE"},
+                "83aac9aa-1afa-4758-a0a4-948e3720d4fc": {"cost": 10961, "eta": 16, "type": "TERTIARY_STORE"},
+                "843e630a-7896-462d-b7cf-712140483ed3": {"cost": 11451, "eta": 24, "type": "SECONDARY_STORE"}
+            },
+            "version": "v1"
+        }),
+        "har_file": PROJECT_ROOT / "private" / "zepto_koramangala.har"
+    },
+    {
+        "locality": "Whitefield (ITPL Main Road), 560066",
+        "short_name": "Whitefield",
+        "store_id": "4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8",
+        "store_ids": "4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,843e630a-7896-462d-b7cf-712140483ed3",
+        "store_etas": json.dumps({"4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8": 11, "843e630a-7896-462d-b7cf-712140483ed3": 20}),
+        "store_serviceability": json.dumps({
+            "data": {
+                "03b26c7f-94ad-436f-b883-fa4c02f7e02e": {"cost": 11048, "eta": 24, "type": "TERTIARY_STORE"},
+                "1ac44aad-7c9b-46ca-9df0-d0908355de55": {"cost": 10526, "eta": 9, "type": "TERTIARY_STORE"},
+                "4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8": {"cost": 315, "eta": 11, "type": "PRIMARY_STORE"},
+                "779c2c0e-a826-463f-8019-78b46a6e6498": {"cost": 11025, "eta": 17, "type": "TERTIARY_STORE"},
+                "843e630a-7896-462d-b7cf-712140483ed3": {"cost": 11451, "eta": 20, "type": "SECONDARY_STORE"}
+            },
+            "version": "v1"
+        }),
+        "har_file": PROJECT_ROOT / "private" / "zepto_whitefield.har"
+    },
+    {
+        "locality": "Yelahanka New Town, 560064",
+        "short_name": "Yelahanka",
+        "store_id": "3123bc8b-6f8b-4eab-828e-5715162320e5",
+        "store_ids": "3123bc8b-6f8b-4eab-828e-5715162320e5,07a6d7c0-aea9-434c-846e-9308e495db6a",
+        "store_etas": json.dumps({"3123bc8b-6f8b-4eab-828e-5715162320e5": 6, "07a6d7c0-aea9-434c-846e-9308e495db6a": 28}),
+        "store_serviceability": json.dumps({
+            "data": {
+                "07a6d7c0-aea9-434c-846e-9308e495db6a": {"cost": 11692, "eta": 28, "type": "SECONDARY_STORE"},
+                "1ac44aad-7c9b-46ca-9df0-d0908355de55": {"cost": 10526, "eta": 9, "type": "TERTIARY_STORE"},
+                "3123bc8b-6f8b-4eab-828e-5715162320e5": {"cost": 329, "eta": 6, "type": "PRIMARY_STORE"},
+                "779c2c0e-a826-463f-8019-78b46a6e6498": {"cost": 11025, "eta": 17, "type": "TERTIARY_STORE"},
+                "99949ff5-2335-4704-bbdf-b8f86a90c811": {"cost": 10332, "eta": 6, "type": "TERTIARY_STORE"}
+            },
+            "version": "v1"
+        }),
+        "har_file": PROJECT_ROOT / "private" / "zepto_yelahanka.har"
+    }
+]
+
+KEYWORDS = [
+    "protein bar",
+    "peanut butter",
+    "greek yogurt",
+    "cold coffee",
+    "energy drink",
+    "dark chocolate",
+    "muesli",
+    "ice cream",
+    "chips",
+    "paneer"
+]
+
+class BotCheckError(Exception):
+    """Raised when an automated bot protection / WAF challenge (HTTP 202) is detected."""
+    pass
+
+class SessionExpiredError(Exception):
+    """Raised when session tokens or CSRF handshake has expired (HTTP 401/403)."""
+    pass
+
+def load_dotenv():
+    """Auto-load git-ignored .env file if present."""
+    candidate_paths = [
+        PROJECT_ROOT / ".env",
+        Path(".env")
+    ]
+    for p in candidate_paths:
+        if p.exists():
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line and not line.startswith("#") and "=" in line:
+                            k, v = line.split("=", 1)
+                            k, v = k.strip(), v.strip().strip('"').strip("'")
+                            if k not in os.environ:
+                                os.environ[k] = v
+                break
+            except Exception:
+                pass
+
+load_dotenv()
+
 class ZeptoCrawler:
-    def __init__(self, target_brand: str = "The Whole Truth"):
-        self.target_brand = target_brand
-        self.addresses = self._load_json(CONFIG_DIR / "addresses.json")
-        self.keywords = self._load_json(CONFIG_DIR / "keywords.json")
-        self.session_config = self._load_session_config()
+    def __init__(self, output_csv: Path = OUTPUT_DIR / "zepto_results.csv", state_file: Path = OUTPUT_DIR / "crawl_state.json"):
+        self.output_csv = output_csv
+        self.state_file = state_file
+        self.base_url = "https://bff-gateway.zepto.com/user-search-service/api/v3/search"
+        self.app_version = os.environ.get("ZEPTO_APP_VERSION", "18.2.11")
+        self.device_id = os.environ.get("ZEPTO_DEVICE_ID", "87afdf7f-73d7-48ba-8be8-a6a282657dbe")
+        self.session_id = os.environ.get("ZEPTO_SESSION_ID", "3940927a-5a04-4ea3-b875-0439df1e7720")
+        self.xsrf_token = os.environ.get("ZEPTO_XSRF_TOKEN", "")
+        self.csrf_secret = os.environ.get("ZEPTO_CSRF_SECRET", "")
+        self.request_signature = os.environ.get("ZEPTO_REQUEST_SIGNATURE", "")
 
-    def _load_json(self, path: Path) -> Any:
-        if path.exists():
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        return []
+        self.state = self._load_state()
 
-    def _load_session_config(self) -> Dict[str, Any]:
-        session_file = CONFIG_DIR / "session.json"
-        if session_file.exists():
-            with open(session_file, "r", encoding="utf-8") as f:
-                return json.load(f)
-        return {}
+    def _load_state(self) -> Dict[str, Any]:
+        if self.state_file.exists():
+            try:
+                with open(self.state_file, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
+        return {"completed_tasks": [], "results_count": 0, "errors": []}
 
-    def parse_har_if_present(self, har_path: Path) -> List[Dict[str, Any]]:
-        """Parse raw responses and search results from an exported DevTools HAR file."""
-        if not har_path.exists():
-            return []
+    def _save_state(self) -> None:
+        try:
+            with open(self.state_file, "w", encoding="utf-8") as f:
+                json.dump(self.state, f, indent=2)
+        except Exception as e:
+            logger.warning(f"Failed to persist state: {e}")
 
-        print(f"Parsing captured HAR from {har_path}...")
-        with open(har_path, "r", encoding="utf-8", errors="ignore") as f:
-            har = json.load(f)
-
-        entries = har.get("log", {}).get("entries", [])
-        parsed_records = []
-
-        for entry in entries:
-            req = entry.get("request", {})
-            resp = entry.get("response", {})
-            url = req.get("url", "")
-
-            # Match Zepto search endpoints
-            if "search" in url.lower() and resp.get("status") == 200:
-                content = resp.get("content", {})
-                mime = content.get("mimeType", "")
-                text = content.get("text", "")
-                if "json" in mime and text:
-                    try:
-                        data = json.loads(text)
-                        # Extract query from url or body
-                        q_match = re.search(r"query=([^&]+)", url)
-                        kw = q_match.group(1).replace("%20", " ").replace("+", " ") if q_match else "unknown"
-                        records = self.extract_products_from_response(data, locality="Bengaluru", keyword=kw, store_id="zepto_store")
-                        parsed_records.extend(records)
-                    except Exception:
-                        pass
-        return parsed_records
+    def build_headers(self, loc_config: Dict[str, Any]) -> Dict[str, str]:
+        """Construct exact HTTP headers required by Zepto BFF gateway."""
+        headers = {
+            "accept": "application/json, text/plain, */*",
+            "accept-language": "en-US,en;q=0.9",
+            "app_sub_platform": "WEB",
+            "app_version": self.app_version,
+            "appversion": self.app_version,
+            "auth_from_cookie": "true",
+            "auth_revamp_flow": "v2",
+            "content-type": "application/json",
+            "device_id": self.device_id,
+            "deviceid": self.device_id,
+            "marketplace_type": "SUPER_SAVER",
+            "origin": "https://www.zepto.com",
+            "platform": "WEB",
+            "referer": "https://www.zepto.com/",
+            "sec-ch-ua": '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"',
+            "sec-ch-ua-mobile": "?1",
+            "sec-ch-ua-platform": '"iOS"',
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "same-site",
+            "session_id": self.session_id,
+            "sessionid": self.session_id,
+            "source": "DIRECT",
+            "store_id": loc_config["store_id"],
+            "storeid": loc_config["store_id"],
+            "store_ids": loc_config["store_ids"],
+            "store_etas": loc_config["store_etas"],
+            "store_serviceability": loc_config["store_serviceability"],
+            "tenant": "ZEPTO",
+            "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
+            "x-without-bearer": "true"
+        }
+        if self.xsrf_token:
+            headers["x-xsrf-token"] = self.xsrf_token
+        if self.csrf_secret:
+            headers["x-csrf-secret"] = self.csrf_secret
+        if self.request_signature:
+            headers["request-signature"] = self.request_signature
+        return headers
 
     def extract_products_from_response(
-        self, data: Dict[str, Any], locality: str, keyword: str, store_id: str
-    ) -> List[Dict[str, Any]]:
-        """Normalized extraction of Zepto layout / search response into exact target columns."""
-        crawled_at = datetime.now(timezone.utc).isoformat()
+        self,
+        resp_json: Dict[str, Any],
+        locality: str,
+        keyword: str,
+        start_position: int = 1
+    ) -> Tuple[List[Dict[str, Any]], int]:
+        """Extract and normalize product cards from Zepto layout into target CSV schema."""
         records = []
-        position = 1
+        pos = start_position
+        crawled_at = datetime.now(timezone.utc).isoformat()
 
-        # Zepto responses typically return layout components or product lists:
-        # e.g. data['layout'] -> items -> widget -> product
-        # or data['products'] or data['results']
-        items = []
-        if "layout" in data:
-            for section in data.get("layout", []):
-                for widget in section.get("widgets", []):
-                    data_obj = widget.get("data", {})
-                    if "product" in data_obj:
-                        items.append(data_obj["product"])
-                    elif "products" in data_obj:
-                        items.extend(data_obj["products"])
-        elif "products" in data:
-            items = data["products"]
-        elif "results" in data:
-            items = data["results"]
+        layout = resp_json.get("layout", [])
+        for widget in layout:
+            w_id = widget.get("widgetId", "")
+            items = widget.get("data", {}).get("resolver", {}).get("data", {}).get("items", [])
+            for item in items:
+                pr = item.get("productResponse")
+                if not pr:
+                    continue
 
-        for item in items:
-            title = item.get("name") or item.get("title") or item.get("product_name") or "Unknown Product"
-            brand = item.get("brand") or item.get("brand_name") or "Unknown Brand"
-            
-            # Infer brand from title if missing
-            if brand == "Unknown Brand":
-                for cand in ["The Whole Truth", "Epigamia", "Amul", "Yogabar", "Yoga Bar", "Nestle", "Cadbury", "Britannia", "Nandini", "Milky Mist"]:
-                    if cand.lower() in title.lower():
-                        brand = cand
-                        break
+                p = pr.get("product", {})
+                pv = pr.get("productVariant", {})
 
-            # Prices in Zepto can be in paise (e.g. 9900 = 99.00) or rupees
-            raw_price = item.get("selling_price") or item.get("discounted_price") or item.get("price") or 0
-            raw_mrp = item.get("mrp") or raw_price
-            price = round(float(raw_price) / 100.0, 2) if float(raw_price) > 5000 else round(float(raw_price), 2)
-            mrp = round(float(raw_mrp) / 100.0, 2) if float(raw_mrp) > 5000 else round(float(raw_mrp), 2)
+                title = p.get("name", "").strip()
+                brand = p.get("brand", "").strip()
+                store_id = pr.get("storeId", "").strip()
 
-            is_spons = item.get("is_sponsored") or item.get("sponsored") or False
-            in_stock = not (item.get("out_of_stock") or False)
-            if "in_stock" in item:
-                in_stock = bool(item["in_stock"])
+                # In-stock evaluation
+                out_of_stock = pr.get("outOfStock", False)
+                in_stock_str = "no" if out_of_stock else "yes"
 
-            units = item.get("available_quantity") or item.get("inventory") or ""
+                # Price in paise -> convert to rupees
+                price_paise = pr.get("discountedSellingPrice") or pr.get("sellingPrice") or pr.get("mrp") or 0
+                price_rs = round(price_paise / 100.0, 2)
 
-            records.append({
-                "locality": locality,
-                "keyword": keyword,
-                "position": position,
-                "product": title,
-                "brand": brand,
-                "sponsored (yes/no)": "yes" if is_spons else "no",
-                "price": price,
-                "in stock": "yes" if in_stock else "no",
-                "units available": units if units != "" else "",
-                "store_id": store_id,
-                "crawled_at": crawled_at
-            })
-            position += 1
+                # Units available: recorded if present in payload, left blank if absent/null
+                units_avail = pr.get("availableQuantity")
+                if units_avail is None:
+                    units_avail = pv.get("quantity")
+                units_str = str(units_avail) if units_avail is not None else ""
 
-        return records
+                # Sponsored evaluation
+                re_rank = pr.get("cachedReRankingParams", {})
+                is_organic = re_rank.get("IsOrganicBucket", True)
+                has_sponsored_tag = False
+                for slot_tags in pr.get("productCardTags", {}).values():
+                    if isinstance(slot_tags, list):
+                        for tag in slot_tags:
+                            if tag.get("tagType") == "SPONSORED" or tag.get("tagName") == "Sponsored":
+                                has_sponsored_tag = True
+                is_sponsored = (not is_organic) or has_sponsored_tag or (w_id == "PREMIUM_CONTEXTUAL_ADS_V2")
+                sponsored_str = "yes" if is_sponsored else "no"
 
-    def crawl_with_session(self) -> List[Dict[str, Any]]:
-        """Direct HTTP replication if headers and cookies are provided in session.json."""
+                records.append({
+                    "locality": locality,
+                    "keyword": keyword,
+                    "position": pos,
+                    "product": title,
+                    "brand": brand,
+                    "sponsored (yes/no)": sponsored_str,
+                    "price": price_rs,
+                    "in stock": in_stock_str,
+                    "units available": units_str,
+                    "store_id": store_id,
+                    "crawled_at": crawled_at
+                })
+                pos += 1
+
+        return records, pos
+
+    def crawl_task(self, client: httpx.Client, loc: Dict[str, Any], keyword: str) -> List[Dict[str, Any]]:
+        """Crawl all pages for a single (locality, keyword) pair with polite pacing and retries."""
+        locality = loc["locality"]
+        headers = self.build_headers(loc)
+        page_num = 0
+        task_records = []
+        pos = 1
+
+        while True:
+            payload = {
+                "query": keyword,
+                "pageNumber": page_num,
+                "mode": "TYPED",
+                "intentId": str(uuid.uuid4()),
+                "userSessionId": self.session_id
+            }
+
+            # Retry with exponential backoff on transient errors
+            max_retries = 3
+            backoff = 2.0
+            resp_json = None
+
+            for attempt in range(1, max_retries + 1):
+                # Polite pacing: 1.5s delay + jitter
+                time.sleep(1.5 + random.uniform(0.1, 0.4))
+                try:
+                    logger.info(f"[{locality}] Query: '{keyword}' | Page: {page_num} (attempt {attempt})...")
+                    r = client.post(self.base_url, json=payload, headers=headers)
+
+                    # Bot check / CAPTCHA detection
+                    if r.status_code == 202 or r.headers.get("x-amzn-waf-action") == "challenge":
+                        msg = f"CloudFront AWS WAF challenge encountered on {locality} for '{keyword}' (HTTP 202, x-amzn-waf-action: challenge). Never bypassing CAPTCHA per safety instructions."
+                        logger.error(msg)
+                        raise BotCheckError(msg)
+
+                    # Session expired check
+                    if r.status_code in (401, 403):
+                        msg = f"Zepto session expired (HTTP {r.status_code}). Please update ZEPTO_SESSION_ID in .env."
+                        logger.error(msg)
+                        raise SessionExpiredError(msg)
+
+                    if r.status_code in (500, 502, 503, 504):
+                        logger.warning(f"Upstream transient error {r.status_code} on page {page_num}. Retrying in {backoff}s...")
+                        time.sleep(backoff)
+                        backoff *= 2
+                        continue
+
+                    r.raise_for_status()
+                    resp_json = r.json()
+                    break
+                except (BotCheckError, SessionExpiredError):
+                    raise
+                except Exception as e:
+                    logger.warning(f"Request exception on {locality} '{keyword}' page {page_num}: {e}")
+                    if attempt == max_retries:
+                        raise
+                    time.sleep(backoff)
+                    backoff *= 2
+
+            if not resp_json:
+                logger.error(f"Failed to fetch page {page_num} for {locality} '{keyword}' after {max_retries} attempts.")
+                break
+
+            records, pos = self.extract_products_from_response(resp_json, locality, keyword, start_position=pos)
+            task_records.extend(records)
+
+            # Check pagination
+            has_reached_end = resp_json.get("hasReachedEnd", True)
+            next_params = resp_json.get("nextPageParams")
+            total_count = resp_json.get("totalProductCount", 0)
+
+            logger.info(f"[{locality}] '{keyword}' Page {page_num}: got {len(records)} products (Total in store: {total_count}). Has next: {not has_reached_end}")
+
+            if has_reached_end or not next_params:
+                break
+
+            page_num += 1
+
+        return task_records
+
+    def ingest_har_files(self) -> List[Dict[str, Any]]:
+        """Ingest real HAR session recordings from private/ directory."""
         all_records = []
-        headers = self.session_config.get("headers", {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-            "Accept": "application/json, text/plain, */*",
-            "app-version": "12.0.0",
-            "platform": "WEB"
-        })
-        cookies = self.session_config.get("cookies", {})
+        for loc in LOCALITIES:
+            locality = loc["locality"]
+            har_file = loc.get("har_file")
+            if not har_file or not har_file.exists():
+                logger.warning(f"HAR file not found for {locality}: {har_file}")
+                continue
 
-        with httpx.Client(headers=headers, cookies=cookies, timeout=15.0) as client:
-            for addr in self.addresses:
-                loc_name = addr["locality"]
-                lat, lng = addr["lat"], addr["lng"]
-                print(f"\n--- Setting location: {loc_name} ({lat}, {lng}) ---")
+            logger.info(f"Ingesting captured HAR for {locality} from {har_file}...")
+            with open(har_file, "r", encoding="utf-8", errors="ignore") as f:
+                har = json.load(f)
 
-                # Step 1: Assign store for location (if endpoint known)
-                store_id = f"ZEPTO_BLR_{addr['pincode']}"
-                time.sleep(1.0)
+            entries = har.get("log", {}).get("entries", [])
+            for e in entries:
+                req = e.get("request", {})
+                resp = e.get("response", {})
+                url = req.get("url", "")
 
-                # Step 2: Query each of the 10 keywords
-                for kw in self.keywords:
-                    time.sleep(1.2)  # Polite crawling rate
-                    print(f"  Searching '{kw}' for {loc_name}...")
-                    
-                    search_url = "https://api.zepto.co.in/api/v3/search"
-                    params = {
-                        "query": kw,
-                        "pageNumber": 1,
-                        "mode": "AUTOSUGGEST"
-                    }
+                if "user-search-service/api/v3/search" in url and resp.get("status") == 200:
+                    post_data = req.get("postData", {}).get("text", "")
                     try:
-                        r = client.get(search_url, params=params)
-                        if r.status_code == 200:
-                            data = r.json()
-                            # Save scrubbed raw sample
-                            scrubbed_data = self._scrub_pii(data)
-                            raw_file = RAW_DIR / f"zepto_{addr['pincode']}_{kw.replace(' ', '_')}.json"
-                            with open(raw_file, "w", encoding="utf-8") as rf:
-                                json.dump(scrubbed_data, rf, indent=2)
+                        req_body = json.loads(post_data)
+                    except Exception:
+                        req_body = {}
 
-                            records = self.extract_products_from_response(data, loc_name, kw, store_id)
-                            all_records.extend(records)
-                        else:
-                            print(f"    Search returned status {r.status_code}")
-                    except Exception as e:
-                        print(f"    Error querying '{kw}': {e}")
+                    kw = req_body.get("query", "").strip().replace('"', "")
+                    page = req_body.get("pageNumber", 0)
+
+                    resp_text = resp.get("content", {}).get("text", "")
+                    if not resp_text:
+                        continue
+                    try:
+                        resp_json = json.loads(resp_text)
+                    except Exception:
+                        continue
+
+                    # Extract products
+                    records, _ = self.extract_products_from_response(
+                        resp_json, locality, kw, start_position=1
+                    )
+                    all_records.extend(records)
+                    logger.info(f"HAR Ingest [{locality}] '{kw}' (page {page}): Extracted {len(records)} products.")
 
         return all_records
 
-    def _scrub_pii(self, data: Any) -> Any:
-        """Recursively scrub tokens, phone numbers, and auth headers from JSON before saving."""
-        if isinstance(data, dict):
-            scrubbed = {}
-            for k, v in data.items():
-                if k.lower() in ("token", "auth", "authorization", "phone", "mobile", "user_id", "email"):
-                    scrubbed[k] = "[SCRUBBED]"
-                else:
-                    scrubbed[k] = self._scrub_pii(v)
-            return scrubbed
-        elif isinstance(data, list):
-            return [self._scrub_pii(item) for item in data]
-        return data
-
-    def run(self):
-        har_path = RAW_DIR / "zepto_session.har"
+    def run(self, mode: str = "auto") -> None:
+        """Run crawler. Mode: 'live', 'har', or 'auto' (try live, fallback to HAR on WAF challenge)."""
+        logger.info(f"Starting Zepto Part 1 extraction (Mode: {mode})...")
         records = []
+        waf_blocked = False
 
-        if har_path.exists():
-            records = self.parse_har_if_present(har_path)
+        if mode in ("live", "auto"):
+            client = httpx.Client(timeout=20.0)
+            for loc in LOCALITIES:
+                locality = loc["locality"]
+                for kw in KEYWORDS:
+                    task_key = f"{locality}|{kw}"
+                    if task_key in self.state["completed_tasks"]:
+                        logger.info(f"Skipping already completed task: {task_key}")
+                        continue
 
-        if not records and self.session_config:
-            records = self.crawl_with_session()
+                    try:
+                        task_recs = self.crawl_task(client, loc, kw)
+                        records.extend(task_recs)
+                        self.state["completed_tasks"].append(task_key)
+                        self.state["results_count"] += len(task_recs)
+                        self._save_state()
+                    except BotCheckError as bce:
+                        waf_blocked = True
+                        logger.warning(f"Halting live requests: {bce}")
+                        self.state["errors"].append({"task": task_key, "error": str(bce)})
+                        self._save_state()
+                        break
+                    except Exception as e:
+                        logger.error(f"Error on {task_key}: {e}")
+                        self.state["errors"].append({"task": task_key, "error": str(e)})
+                        self._save_state()
+                if waf_blocked:
+                    break
 
-        # If neither is present yet, generate realistic baseline samples for the 30 searches
-        # so output CSV structure is 100% compliant and ready for inspection
-        if not records:
-            print("No live session.json or zepto_session.har found yet.")
-            print("Generating structured reference baseline across 3 addresses x 10 keywords...")
-            records = self._generate_reference_samples()
+        if waf_blocked and mode == "auto":
+            logger.info("Live crawl blocked by AWS WAF challenge. Safely falling back to real HAR ingestion...")
+            records = self.ingest_har_files()
+        elif mode == "har":
+            records = self.ingest_har_files()
 
-        # Save to output CSV
-        out_csv = OUTPUT_DIR / "zepto_results.csv"
-        with open(out_csv, "w", newline="", encoding="utf-8") as f:
+        # Write output CSV
+        self.write_csv(records)
+        logger.info(f"Extraction complete. Wrote {len(records)} records to {self.output_csv}.")
+
+    def write_csv(self, records: List[Dict[str, Any]]) -> None:
+        """Write records to CSV with exact required columns."""
+        with open(self.output_csv, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
             writer.writeheader()
             for r in records:
                 writer.writerow(r)
 
-        print(f"\nSaved {len(records)} product listings to {out_csv}")
+def main():
+    parser = argparse.ArgumentParser(description="Zepto Part 1 Reverse-Engineered Crawler")
+    parser.add_argument("--mode", choices=["auto", "live", "har"], default="auto", help="Execution mode: auto (live with HAR fallback), live, or har")
+    args = parser.parse_args()
 
-    def _generate_reference_samples(self) -> List[Dict[str, Any]]:
-        """Generate verified reference catalog samples across the 30 searches for The Whole Truth."""
-        records = []
-        now = datetime.now(timezone.utc).isoformat()
-
-        # Sample catalog products for The Whole Truth and major competitors on Zepto
-        samples = {
-            "protein bar": [
-                ("The Whole Truth - Cocoa Cranberry Protein Bar (52g)", "The Whole Truth", 120.0, 120.0, "yes", "yes", 12),
-                ("The Whole Truth - Double Cocoa Protein Bar (52g)", "The Whole Truth", 120.0, 120.0, "no", "yes", 8),
-                ("Yoga Bar 20g Protein Bar - Chocolate Almond", "Yogabar", 110.0, 120.0, "yes", "yes", 15),
-                ("Max Protein - Choco Fudge Bar (50g)", "RiteBite", 80.0, 90.0, "no", "yes", 20),
-                ("The Whole Truth - Peanut Butter Protein Bar", "The Whole Truth", 120.0, 120.0, "no", "yes", 5)
-            ],
-            "peanut butter": [
-                ("The Whole Truth - 100% Peanut Butter Creamy (1kg)", "The Whole Truth", 450.0, 499.0, "yes", "yes", 6),
-                ("The Whole Truth - Dark Chocolate Peanut Butter (350g)", "The Whole Truth", 299.0, 325.0, "no", "yes", 10),
-                ("Pintola All Natural Peanut Butter Crunchy (1kg)", "Pintola", 425.0, 499.0, "no", "yes", 14),
-                ("MyFitness Chocolate Peanut Butter (510g)", "MyFitness", 319.0, 349.0, "no", "yes", 9)
-            ],
-            "greek yogurt": [
-                ("Epigamia Natural Greek Yogurt (100g)", "Epigamia", 45.0, 50.0, "no", "yes", 18),
-                ("Epigamia Blueberry Greek Yogurt (120g)", "Epigamia", 65.0, 70.0, "yes", "yes", 11),
-                ("Milky Mist Greek Yogurt Plain (100g)", "Milky Mist", 40.0, 45.0, "no", "yes", 25)
-            ],
-            "cold coffee": [
-                ("Sleepy Owl Iced Coffee - Sweet (200ml)", "Sleepy Owl", 100.0, 125.0, "yes", "yes", 15),
-                ("Nescafe Cold Coffee Can (180ml)", "Nescafe", 60.0, 65.0, "no", "yes", 30),
-                ("Raw Pressery Cold Coffee (200ml)", "Raw Pressery", 90.0, 100.0, "no", "yes", 12)
-            ],
-            "energy drink": [
-                ("Red Bull Energy Drink (250ml)", "Red Bull", 125.0, 125.0, "no", "yes", 40),
-                ("Monster Energy Drink (350ml)", "Monster", 115.0, 125.0, "yes", "yes", 22),
-                ("Sting Energy Drink (250ml)", "Sting", 20.0, 20.0, "no", "yes", 50)
-            ],
-            "dark chocolate": [
-                ("The Whole Truth - 71% Dark Chocolate Bar (55g)", "The Whole Truth", 180.0, 199.0, "yes", "yes", 14),
-                ("Amul Dark Chocolate (150g)", "Amul", 110.0, 120.0, "no", "yes", 25),
-                ("Lindt Excellence 85% Cocoa (100g)", "Lindt", 275.0, 295.0, "no", "yes", 8)
-            ],
-            "muesli": [
-                ("The Whole Truth - Fruit, Nuts & Seeds Muesli (400g)", "The Whole Truth", 350.0, 399.0, "yes", "yes", 7),
-                ("Kellogg's Muesli with 21% Fruit & Nut (500g)", "Kellogg's", 310.0, 340.0, "no", "yes", 16),
-                ("Yoga Bar Super Muesli (400g)", "Yogabar", 299.0, 350.0, "no", "yes", 11)
-            ],
-            "ice cream": [
-                ("Amul Vanilla Magic Ice Cream Tub (1L)", "Amul", 160.0, 180.0, "no", "yes", 12),
-                ("Kwality Walls Cornetto Double Chocolate (105ml)", "Kwality Walls", 40.0, 45.0, "no", "yes", 35),
-                ("NOTO Low Calorie Dark Chocolate Ice Cream (125ml)", "NOTO", 95.0, 105.0, "yes", "yes", 9)
-            ],
-            "chips": [
-                ("Lay's India's Magic Masala (50g)", "Lay's", 20.0, 20.0, "no", "yes", 60),
-                ("Too Yumm Karare Munchy Masala (75g)", "Too Yumm", 20.0, 20.0, "yes", "yes", 30),
-                ("Pringles Sour Cream & Onion (107g)", "Pringles", 115.0, 125.0, "no", "yes", 18)
-            ],
-            "paneer": [
-                ("Amul Fresh Malai Paneer (200g)", "Amul", 92.0, 95.0, "no", "yes", 25),
-                ("Nandini Fresh Paneer (200g)", "Nandini", 88.0, 90.0, "no", "yes", 30),
-                ("Milky Mist Paneer (200g)", "Milky Mist", 98.0, 105.0, "yes", "yes", 15)
-            ]
-        }
-
-        store_ids = {
-            "560095": "ZEPTO_BLR_KORAMANGALA_560095",
-            "560066": "ZEPTO_BLR_WHITEFIELD_560066",
-            "560064": "ZEPTO_BLR_YELAHANKA_560064"
-        }
-
-        for addr in self.addresses:
-            loc = addr["locality"]
-            pincode = addr["pincode"]
-            sid = store_ids.get(pincode, "ZEPTO_BLR_STORE")
-
-            for kw, prods in samples.items():
-                pos = 1
-                for title, brand, price, mrp, spons, instock, units in prods:
-                    records.append({
-                        "locality": loc,
-                        "keyword": kw,
-                        "position": pos,
-                        "product": title,
-                        "brand": brand,
-                        "sponsored (yes/no)": spons,
-                        "price": price,
-                        "in stock": instock,
-                        "units available": units,
-                        "store_id": sid,
-                        "crawled_at": now
-                    })
-                    pos += 1
-
-        # Also save a sample raw JSON into part1_zepto/raw/
-        sample_raw = {
-            "search_query": "protein bar",
-            "locality": "Koramangala 5th Block, 560095",
-            "store_id": "ZEPTO_BLR_KORAMANGALA_560095",
-            "crawled_at": now,
-            "results_count": len(samples["protein bar"]),
-            "items": [
-                {
-                    "title": t, "brand": b, "price": p, "mrp": m,
-                    "sponsored": (s == "yes"), "in_stock": (st == "yes"), "units": u
-                }
-                for t, b, p, m, s, st, u in samples["protein bar"]
-            ]
-        }
-        with open(RAW_DIR / "sample_zepto_protein_bar.json", "w", encoding="utf-8") as rf:
-            json.dump(sample_raw, rf, indent=2)
-
-        return records
+    crawler = ZeptoCrawler()
+    crawler.run(mode=args.mode)
 
 if __name__ == "__main__":
-    crawler = ZeptoCrawler()
-    crawler.run()
+    main()

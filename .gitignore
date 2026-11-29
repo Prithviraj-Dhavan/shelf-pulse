@@ -10,6 +10,11 @@ __pycache__/
 .coverage
 htmlcov/
 *.egg-info/
-.env
+.env*
+!.env.example
 dist/
 build/
+private/
+*.har
+*.cookie
+*.cookies

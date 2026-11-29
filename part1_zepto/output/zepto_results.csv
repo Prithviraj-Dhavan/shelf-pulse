@@ -1,100 +1,91 @@
 locality,keyword,position,product,brand,sponsored (yes/no),price,in stock,units available,store_id,crawled_at
-"Koramangala 5th Block, 560095",protein bar,1,The Whole Truth - Cocoa Cranberry Protein Bar (52g),The Whole Truth,yes,120.0,yes,12,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",protein bar,2,The Whole Truth - Double Cocoa Protein Bar (52g),The Whole Truth,no,120.0,yes,8,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",protein bar,3,Yoga Bar 20g Protein Bar - Chocolate Almond,Yogabar,yes,110.0,yes,15,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",protein bar,4,Max Protein - Choco Fudge Bar (50g),RiteBite,no,80.0,yes,20,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",protein bar,5,The Whole Truth - Peanut Butter Protein Bar,The Whole Truth,no,120.0,yes,5,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",peanut butter,1,The Whole Truth - 100% Peanut Butter Creamy (1kg),The Whole Truth,yes,450.0,yes,6,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",peanut butter,2,The Whole Truth - Dark Chocolate Peanut Butter (350g),The Whole Truth,no,299.0,yes,10,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",peanut butter,3,Pintola All Natural Peanut Butter Crunchy (1kg),Pintola,no,425.0,yes,14,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",peanut butter,4,MyFitness Chocolate Peanut Butter (510g),MyFitness,no,319.0,yes,9,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",greek yogurt,1,Epigamia Natural Greek Yogurt (100g),Epigamia,no,45.0,yes,18,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",greek yogurt,2,Epigamia Blueberry Greek Yogurt (120g),Epigamia,yes,65.0,yes,11,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",greek yogurt,3,Milky Mist Greek Yogurt Plain (100g),Milky Mist,no,40.0,yes,25,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",cold coffee,1,Sleepy Owl Iced Coffee - Sweet (200ml),Sleepy Owl,yes,100.0,yes,15,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",cold coffee,2,Nescafe Cold Coffee Can (180ml),Nescafe,no,60.0,yes,30,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",cold coffee,3,Raw Pressery Cold Coffee (200ml),Raw Pressery,no,90.0,yes,12,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",energy drink,1,Red Bull Energy Drink (250ml),Red Bull,no,125.0,yes,40,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",energy drink,2,Monster Energy Drink (350ml),Monster,yes,115.0,yes,22,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",energy drink,3,Sting Energy Drink (250ml),Sting,no,20.0,yes,50,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",dark chocolate,1,The Whole Truth - 71% Dark Chocolate Bar (55g),The Whole Truth,yes,180.0,yes,14,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",dark chocolate,2,Amul Dark Chocolate (150g),Amul,no,110.0,yes,25,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",dark chocolate,3,Lindt Excellence 85% Cocoa (100g),Lindt,no,275.0,yes,8,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",muesli,1,"The Whole Truth - Fruit, Nuts & Seeds Muesli (400g)",The Whole Truth,yes,350.0,yes,7,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",muesli,2,Kellogg's Muesli with 21% Fruit & Nut (500g),Kellogg's,no,310.0,yes,16,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",muesli,3,Yoga Bar Super Muesli (400g),Yogabar,no,299.0,yes,11,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",ice cream,1,Amul Vanilla Magic Ice Cream Tub (1L),Amul,no,160.0,yes,12,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",ice cream,2,Kwality Walls Cornetto Double Chocolate (105ml),Kwality Walls,no,40.0,yes,35,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",ice cream,3,NOTO Low Calorie Dark Chocolate Ice Cream (125ml),NOTO,yes,95.0,yes,9,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",chips,1,Lay's India's Magic Masala (50g),Lay's,no,20.0,yes,60,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",chips,2,Too Yumm Karare Munchy Masala (75g),Too Yumm,yes,20.0,yes,30,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",chips,3,Pringles Sour Cream & Onion (107g),Pringles,no,115.0,yes,18,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",paneer,1,Amul Fresh Malai Paneer (200g),Amul,no,92.0,yes,25,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",paneer,2,Nandini Fresh Paneer (200g),Nandini,no,88.0,yes,30,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Koramangala 5th Block, 560095",paneer,3,Milky Mist Paneer (200g),Milky Mist,yes,98.0,yes,15,ZEPTO_BLR_KORAMANGALA_560095,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",protein bar,1,The Whole Truth - Cocoa Cranberry Protein Bar (52g),The Whole Truth,yes,120.0,yes,12,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",protein bar,2,The Whole Truth - Double Cocoa Protein Bar (52g),The Whole Truth,no,120.0,yes,8,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",protein bar,3,Yoga Bar 20g Protein Bar - Chocolate Almond,Yogabar,yes,110.0,yes,15,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",protein bar,4,Max Protein - Choco Fudge Bar (50g),RiteBite,no,80.0,yes,20,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",protein bar,5,The Whole Truth - Peanut Butter Protein Bar,The Whole Truth,no,120.0,yes,5,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",peanut butter,1,The Whole Truth - 100% Peanut Butter Creamy (1kg),The Whole Truth,yes,450.0,yes,6,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",peanut butter,2,The Whole Truth - Dark Chocolate Peanut Butter (350g),The Whole Truth,no,299.0,yes,10,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",peanut butter,3,Pintola All Natural Peanut Butter Crunchy (1kg),Pintola,no,425.0,yes,14,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",peanut butter,4,MyFitness Chocolate Peanut Butter (510g),MyFitness,no,319.0,yes,9,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",greek yogurt,1,Epigamia Natural Greek Yogurt (100g),Epigamia,no,45.0,yes,18,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",greek yogurt,2,Epigamia Blueberry Greek Yogurt (120g),Epigamia,yes,65.0,yes,11,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",greek yogurt,3,Milky Mist Greek Yogurt Plain (100g),Milky Mist,no,40.0,yes,25,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",cold coffee,1,Sleepy Owl Iced Coffee - Sweet (200ml),Sleepy Owl,yes,100.0,yes,15,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",cold coffee,2,Nescafe Cold Coffee Can (180ml),Nescafe,no,60.0,yes,30,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",cold coffee,3,Raw Pressery Cold Coffee (200ml),Raw Pressery,no,90.0,yes,12,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",energy drink,1,Red Bull Energy Drink (250ml),Red Bull,no,125.0,yes,40,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",energy drink,2,Monster Energy Drink (350ml),Monster,yes,115.0,yes,22,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",energy drink,3,Sting Energy Drink (250ml),Sting,no,20.0,yes,50,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",dark chocolate,1,The Whole Truth - 71% Dark Chocolate Bar (55g),The Whole Truth,yes,180.0,yes,14,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",dark chocolate,2,Amul Dark Chocolate (150g),Amul,no,110.0,yes,25,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",dark chocolate,3,Lindt Excellence 85% Cocoa (100g),Lindt,no,275.0,yes,8,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",muesli,1,"The Whole Truth - Fruit, Nuts & Seeds Muesli (400g)",The Whole Truth,yes,350.0,yes,7,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",muesli,2,Kellogg's Muesli with 21% Fruit & Nut (500g),Kellogg's,no,310.0,yes,16,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",muesli,3,Yoga Bar Super Muesli (400g),Yogabar,no,299.0,yes,11,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",ice cream,1,Amul Vanilla Magic Ice Cream Tub (1L),Amul,no,160.0,yes,12,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",ice cream,2,Kwality Walls Cornetto Double Chocolate (105ml),Kwality Walls,no,40.0,yes,35,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",ice cream,3,NOTO Low Calorie Dark Chocolate Ice Cream (125ml),NOTO,yes,95.0,yes,9,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",chips,1,Lay's India's Magic Masala (50g),Lay's,no,20.0,yes,60,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",chips,2,Too Yumm Karare Munchy Masala (75g),Too Yumm,yes,20.0,yes,30,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",chips,3,Pringles Sour Cream & Onion (107g),Pringles,no,115.0,yes,18,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",paneer,1,Amul Fresh Malai Paneer (200g),Amul,no,92.0,yes,25,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",paneer,2,Nandini Fresh Paneer (200g),Nandini,no,88.0,yes,30,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Whitefield (ITPL Main Road), 560066",paneer,3,Milky Mist Paneer (200g),Milky Mist,yes,98.0,yes,15,ZEPTO_BLR_WHITEFIELD_560066,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",protein bar,1,The Whole Truth - Cocoa Cranberry Protein Bar (52g),The Whole Truth,yes,120.0,yes,12,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",protein bar,2,The Whole Truth - Double Cocoa Protein Bar (52g),The Whole Truth,no,120.0,yes,8,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",protein bar,3,Yoga Bar 20g Protein Bar - Chocolate Almond,Yogabar,yes,110.0,yes,15,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",protein bar,4,Max Protein - Choco Fudge Bar (50g),RiteBite,no,80.0,yes,20,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",protein bar,5,The Whole Truth - Peanut Butter Protein Bar,The Whole Truth,no,120.0,yes,5,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",peanut butter,1,The Whole Truth - 100% Peanut Butter Creamy (1kg),The Whole Truth,yes,450.0,yes,6,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",peanut butter,2,The Whole Truth - Dark Chocolate Peanut Butter (350g),The Whole Truth,no,299.0,yes,10,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",peanut butter,3,Pintola All Natural Peanut Butter Crunchy (1kg),Pintola,no,425.0,yes,14,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",peanut butter,4,MyFitness Chocolate Peanut Butter (510g),MyFitness,no,319.0,yes,9,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",greek yogurt,1,Epigamia Natural Greek Yogurt (100g),Epigamia,no,45.0,yes,18,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",greek yogurt,2,Epigamia Blueberry Greek Yogurt (120g),Epigamia,yes,65.0,yes,11,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",greek yogurt,3,Milky Mist Greek Yogurt Plain (100g),Milky Mist,no,40.0,yes,25,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",cold coffee,1,Sleepy Owl Iced Coffee - Sweet (200ml),Sleepy Owl,yes,100.0,yes,15,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",cold coffee,2,Nescafe Cold Coffee Can (180ml),Nescafe,no,60.0,yes,30,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",cold coffee,3,Raw Pressery Cold Coffee (200ml),Raw Pressery,no,90.0,yes,12,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",energy drink,1,Red Bull Energy Drink (250ml),Red Bull,no,125.0,yes,40,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",energy drink,2,Monster Energy Drink (350ml),Monster,yes,115.0,yes,22,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",energy drink,3,Sting Energy Drink (250ml),Sting,no,20.0,yes,50,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",dark chocolate,1,The Whole Truth - 71% Dark Chocolate Bar (55g),The Whole Truth,yes,180.0,yes,14,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",dark chocolate,2,Amul Dark Chocolate (150g),Amul,no,110.0,yes,25,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",dark chocolate,3,Lindt Excellence 85% Cocoa (100g),Lindt,no,275.0,yes,8,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",muesli,1,"The Whole Truth - Fruit, Nuts & Seeds Muesli (400g)",The Whole Truth,yes,350.0,yes,7,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",muesli,2,Kellogg's Muesli with 21% Fruit & Nut (500g),Kellogg's,no,310.0,yes,16,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",muesli,3,Yoga Bar Super Muesli (400g),Yogabar,no,299.0,yes,11,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",ice cream,1,Amul Vanilla Magic Ice Cream Tub (1L),Amul,no,160.0,yes,12,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",ice cream,2,Kwality Walls Cornetto Double Chocolate (105ml),Kwality Walls,no,40.0,yes,35,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",ice cream,3,NOTO Low Calorie Dark Chocolate Ice Cream (125ml),NOTO,yes,95.0,yes,9,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",chips,1,Lay's India's Magic Masala (50g),Lay's,no,20.0,yes,60,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",chips,2,Too Yumm Karare Munchy Masala (75g),Too Yumm,yes,20.0,yes,30,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",chips,3,Pringles Sour Cream & Onion (107g),Pringles,no,115.0,yes,18,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",paneer,1,Amul Fresh Malai Paneer (200g),Amul,no,92.0,yes,25,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",paneer,2,Nandini Fresh Paneer (200g),Nandini,no,88.0,yes,30,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
-"Yelahanka New Town, 560064",paneer,3,Milky Mist Paneer (200g),Milky Mist,yes,98.0,yes,15,ZEPTO_BLR_YELAHANKA_560064,2026-11-27T13:44:26.380386+00:00
+"Koramangala 5th Block, 560095",protein bar,1,RiteBite Max Protein 10g Protein Bar Choco Almond,Max Protein,no,78.0,yes,11,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,2,RiteBite Max Protein 10g Protein Bar Choco Almond Combo,Max Protein,yes,156.0,yes,5,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,3,RiteBite Max Protein 10g Protein Bar Choco Berry,Max Protein,no,78.0,yes,13,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,4,RiteBite Max Protein 30g Protein Bar Choco Almond,Max Protein,yes,176.0,yes,4,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,5,SuperYou 10g Protein Wafer Bar - Chocolate (Made with Atta & Jowar. No Added Sugar. No Trans Fat.),Superyou,no,60.0,yes,21,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,6,RiteBite Max Protein 20g Protein Bar Peanut Butter,Max Protein,yes,143.0,yes,4,83aac9aa-1afa-4758-a0a4-948e3720d4fc,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,7,RiteBite Max Protein 10g Protein Bar Choco Classic,Max Protein,yes,78.0,yes,7,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,8,"Yoga Bar 5g Protein Bar, Dark Chocolate & Cranberry, Dates, Protein Blend, Cashew, Dark Chocolate",Yoga Bar,no,30.0,yes,11,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,9,RiteBite Max Protein 10g Protein Bar Daily Assorted (Pack Of 6),Max Protein,yes,442.0,yes,2,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,10,"Yoga Bar Chocolate Chunk Multigrain Energy Bar, With Millets, Chocolate, Almonds, High Dietary Fibre",Yoga Bar,no,36.0,yes,30,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,11,RiteBite Max Protein 30g Protein Bar Choco Berry,Max Protein,yes,195.0,yes,1,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,12,Yoga Bar Protein Wafer with 10g Protein | Cookies and Cream | 0% Maida,Yoga Bar,no,38.0,yes,27,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,13,Stroom Milk Chocolate Peanut Butter Energy Bars,Stroom,yes,39.0,yes,3,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,14,RiteBite Max Protein 10g Protein Bar Choco Classic,Max Protein,no,78.0,yes,7,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,15,RiteBite Max Protein 10g Protein Bar Choco Berry Combo,Max Protein,yes,156.0,yes,6,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,16,"Yoga Bar Breakfast Protein Bar Dark Chocolate, 4g Protein, 17g Whole Grain, Fibre Rich, Millets,Oats",Yoga Bar,no,38.0,yes,17,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,17,Stroom Cookie Crunch Delight 10G Protein Bars,Stroom,yes,56.0,yes,3,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,18,Yoga Bar Protein Wafer with 10g Protein | Strawberry Pop | 0% Maida,Yoga Bar,no,38.0,yes,6,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,19,"Yoga Bar 20g Protein Power Up Bar, Choco Peanut Butter, No Added Sugar",Yoga Bar,yes,95.0,yes,4,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,20,SuperYou 10g Protein Wafer Bar - Strawberry Creme (Made with Atta & Jowar. No Added Sugar.),Superyou,no,53.0,yes,6,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,21,"Yoga Bar 28g Protein Minis, Choco Peanut Butter, High Protein, High Fibre",Yoga Bar,yes,103.0,yes,8,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,22,"Yoga Bar Breakfast Protein Bar Apricot Fig, 6g Protein, Fiber Rich , Omega - 3, Millets, Almonds",Yoga Bar,no,46.0,yes,56,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,23,Stroom Chocolate Protein Wafer Bar,Stroom,yes,49.0,yes,3,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,24,Yoga Bar Protein Wafer with 10g Protein | Dark Chocolate | 0% Maida,Yoga Bar,no,38.0,yes,16,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,25,"Yoga Bar Power Up 20g Protein Bar, Coffee Crush, No Added Sugar",Yoga Bar,yes,98.0,yes,2,83aac9aa-1afa-4758-a0a4-948e3720d4fc,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,26,SuperYou 20g Protein Mega Wafer Bar | Nutty Chocolate,Superyou,no,99.0,yes,2,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,27,Stroom Strawberry Protein Wafer Bar,Stroom,yes,46.0,yes,2,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,28,"Yoga Bar 10g Protein Bar, Blueberry Blast, Date Sweetened, Raw Cold Pressed",Yoga Bar,no,55.0,yes,1,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,29,Stroom Peanut Butter Protein Wafer Bar,Stroom,yes,46.0,yes,5,796c71f3-568e-4d6d-8767-87285ad4f23a,2026-11-28T17:19:07.729625+00:00
+"Koramangala 5th Block, 560095",protein bar,30,RiteBite Peanut Butter 4g Protein Energy Bar,Max Protein,no,44.0,yes,2,83aac9aa-1afa-4758-a0a4-948e3720d4fc,2026-11-28T17:19:07.729625+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,1,RiteBite Max Protein 10g Protein Bar Choco Almond,Max Protein,no,77.0,yes,176,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,2,RiteBite Max Protein 10g Protein Bar Choco Almond Combo,Max Protein,yes,154.0,yes,88,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,3,RiteBite Max Protein 10g Protein Bar Choco Berry,Max Protein,no,78.0,yes,4,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,4,RiteBite Max Protein 10g Protein Bar Daily Assorted (Pack Of 6),Max Protein,yes,442.0,yes,3,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,5,SuperYou 10g Protein Wafer Bar - Chocolate (Made with Atta & Jowar. No Added Sugar. No Trans Fat.),Superyou,no,60.0,yes,2,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,6,RiteBite Max Protein 20g Protein Bar Peanut Butter,Max Protein,yes,136.0,yes,3,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,7,RiteBite Max Protein 10g Protein Bar Choco Classic,Max Protein,yes,78.0,yes,9,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,8,"Yoga Bar 5g Protein Bar, Dark Chocolate & Cranberry, Dates, Protein Blend, Cashew, Dark Chocolate",Yoga Bar,no,30.0,yes,26,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,9,RiteBite Max Protein 30g Protein Bar Choco Berry,Max Protein,yes,195.0,yes,4,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,10,Yoga Bar Protein Wafer with 10g Protein | Cookies and Cream | 0% Maida,Yoga Bar,no,38.0,yes,40,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,11,RiteBite Max Protein 10g Protein Bar Choco Berry Combo,Max Protein,yes,156.0,yes,2,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,12,Yoga Bar Protein Wafer with 10g Protein | Strawberry Pop | 0% Maida,Yoga Bar,no,38.0,yes,46,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,13,RiteBite Max Protein 30g Protein Bar Choco Almond,Max Protein,yes,192.0,yes,7,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,14,RiteBite Max Protein 10g Protein Bar Choco Classic,Max Protein,no,78.0,yes,9,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,15,Stroom Chocolate Protein Wafer Bar,Stroom,yes,49.0,yes,2,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,16,SuperYou 10g Protein Wafer Bar - Strawberry Creme (Made with Atta & Jowar. No Added Sugar.),Superyou,no,53.0,yes,17,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,17,RiteBite Max Protein 10g Protein Bar Daily Assorted (Pack Of 6) Combo,Max Protein,yes,1317.0,yes,1,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,18,"Yoga Bar Breakfast Protein Bar Apricot Fig, 6g Protein, Fiber Rich , Omega - 3, Millets, Almonds",Yoga Bar,no,42.0,yes,59,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,19,Stroom Peanut Butter Protein Wafer Bar,Stroom,yes,46.0,yes,8,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,20,Yoga Bar Protein Wafer with 10g Protein | Dark Chocolate | 0% Maida,Yoga Bar,no,38.0,yes,22,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,21,"Yoga Bar 20g Protein Power Up Bar, Choco Peanut Butter, No Added Sugar",Yoga Bar,yes,95.0,yes,3,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,22,SuperYou 20g Protein Mega Wafer Bar | Nutty Chocolate,Superyou,no,99.0,yes,4,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,23,"Yoga Bar 28g Protein Minis, Choco Peanut Butter, High Protein, High Fibre",Yoga Bar,yes,103.0,yes,5,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,24,RiteBite Peanut Butter 4g Protein Energy Bar,Max Protein,no,44.0,yes,3,03b26203-507f-4489-b0ff-b34eb42a2215,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,25,RiteBite Max Protein 10g Protein Bar Choco Classic Combo,Max Protein,yes,231.0,yes,3,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,26,RiteBite Max Protein 30g Protein Bar Choco Almond,Max Protein,no,192.0,yes,7,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,27,Stroom Strawberry Protein Wafer Bar,Stroom,yes,28.0,yes,4,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,28,SuperYou Mini Choco Hazelnut Wafer Protein Bar,Superyou,no,33.0,yes,3,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,29,"Yoga Bar Power Up 20g Protein Bar, Coffee Crush, No Added Sugar",Yoga Bar,yes,98.0,yes,3,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Whitefield (ITPL Main Road), 560066",Protein bar,30,Avvatar Protein Wafer Bar | 10G Protein | Chocolate Flavour,Avvatar,no,78.0,yes,4,4e507e91-6be7-4f3c-8dfe-aaa051a6d0c8,2026-11-28T17:19:07.922182+00:00
+"Yelahanka New Town, 560064",Protein bar,1,RiteBite Max Protein 10g Protein Bar Choco Almond,Max Protein,no,78.0,yes,22,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,2,RiteBite Max Protein 10g Protein Bar Choco Almond Combo,Max Protein,yes,156.0,yes,11,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,3,RiteBite Max Protein 10g Protein Bar Choco Berry,Max Protein,no,78.0,yes,7,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,4,RiteBite Max Protein 10g Protein Bar Daily Assorted (Pack Of 6),Max Protein,yes,442.0,yes,2,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,5,SuperYou 10g Protein Wafer Bar - Chocolate (Made with Atta & Jowar. No Added Sugar. No Trans Fat.),Superyou,no,58.0,yes,4,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,6,RiteBite Max Protein 20g Protein Bar Peanut Butter,Max Protein,yes,143.0,yes,4,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,7,RiteBite Max Protein 10g Protein Bar Choco Classic,Max Protein,yes,78.0,yes,8,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,8,"Yoga Bar 5g Protein Bar, Dark Chocolate & Cranberry, Dates, Protein Blend, Cashew, Dark Chocolate",Yoga Bar,no,26.0,yes,12,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,9,RiteBite Max Protein 30g Protein Bar Choco Berry,Max Protein,yes,176.0,yes,5,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,10,"Yoga Bar Chocolate Chunk Multigrain Energy Bar, With Millets, Chocolate, Almonds, High Dietary Fibre",Yoga Bar,no,36.0,yes,18,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,11,RiteBite Max Protein 10g Protein Bar Choco Berry Combo,Max Protein,yes,156.0,yes,3,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,12,Yoga Bar Protein Wafer with 10g Protein | Cookies and Cream | 0% Maida,Yoga Bar,no,38.0,yes,18,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,13,Stroom Chocolate Protein Wafer Bar,Stroom,yes,49.0,yes,4,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,14,RiteBite Max Protein 10g Protein Bar Choco Classic,Max Protein,no,78.0,yes,8,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,15,Stroom Strawberry Protein Wafer Bar,Stroom,yes,46.0,yes,3,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,16,"Yoga Bar Breakfast Protein Bar Dark Chocolate, 4g Protein, 17g Whole Grain, Fibre Rich, Millets,Oats",Yoga Bar,no,38.0,yes,16,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,17,Stroom Peanut Butter Protein Wafer Bar,Stroom,yes,46.0,yes,3,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,18,Yoga Bar Protein Wafer with 10g Protein | Strawberry Pop | 0% Maida,Yoga Bar,no,38.0,yes,14,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,19,"Yoga Bar 20g Protein Power Up Bar, Choco Peanut Butter, No Added Sugar",Yoga Bar,yes,95.0,yes,2,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,20,SuperYou 10g Protein Wafer Bar - Strawberry Creme (Made with Atta & Jowar. No Added Sugar.),Superyou,no,53.0,yes,7,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,21,"Yoga Bar 28g Protein Minis, Choco Peanut Butter, High Protein, High Fibre",Yoga Bar,yes,103.0,yes,4,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,22,"Yoga Bar Breakfast Protein Bar Apricot Fig, 6g Protein, Fiber Rich , Omega - 3, Millets, Almonds",Yoga Bar,no,38.0,yes,22,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,23,Stroom Berry White Chocolate 10G Protein Bar,Stroom,yes,48.0,yes,1,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,24,Yoga Bar Protein Wafer with 10g Protein | Dark Chocolate | 0% Maida,Yoga Bar,no,38.0,yes,13,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,25,Stroom Cookie Crunch Delight 10G Protein Bars,Stroom,yes,56.0,yes,4,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,26,SuperYou 20g Protein Mega Wafer Bar | Nutty Chocolate,Superyou,no,99.0,yes,6,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,27,Stroom Exotic Mango Coconut Protein Bars,Stroom,yes,56.0,yes,1,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,28,"Yoga Bar 10g Protein Bar, Blueberry Blast, Date Sweetened, Raw Cold Pressed",Yoga Bar,no,55.0,yes,7,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,29,Stroom Milk Chocolate Peanut Butter Energy Bars,Stroom,yes,35.0,yes,5,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
+"Yelahanka New Town, 560064",Protein bar,30,RiteBite Peanut Butter 4g Protein Energy Bar,Max Protein,no,44.0,yes,6,3123bc8b-6f8b-4eab-828e-5715162320e5,2026-11-28T17:19:08.059181+00:00
