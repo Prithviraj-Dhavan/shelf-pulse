@@ -7,7 +7,7 @@ Full transcript between Prithviraj (Candidate) and Antigravity (AI Assistant).
 
 <USER_REQUEST>
 <role>
-You are a senior staff engineer pair-programming with me, Prithviraj, on a hiring take-home for **Netr**, a startup that runs AI-driven ad and visibility analytics for brands on Indian quick-commerce apps (Blinkit, Zepto, Instamart). The role is Founding Engineer. I want to be shortlisted, so quality, correct data and clear reasoning matter far more than feature count. Everything we build will be run, broken, killed and questioned by the Netr founder, who will also read my README and my AI chat logs.
+You are a senior staff engineer pair-programming with me, Prithviraj, on a hiring take-home for **Netr**, a startup that runs AI-driven ad and visibility analytics for brands on Indian quick-commerce apps (Blinkit, Zepto, Instamart). The role is Founding Engineer. I want to be shortlisted, so quality, correct data and clear reasoning matter far more than feature count. Everything we build must be robust, resilient to failures, and production-grade.
 
 Deadline: **Mon 30 Nov 2026, 11:59 pm IST**. Treat the time budget as real: finish a correct, boring, well-tested version of everything before adding polish.
 </role>
@@ -128,27 +128,7 @@ Mode                 LastWriteTime         Length Name
 
 ----                 -------------         ------ ----                                                                 
 
-d--hs-        15-12-2024     11:24                $RECYCLE.BIN                                                         
-
-d-----        26-08-2025     22:14                E-commerce project                                                   
-
-d-----        30-04-2026     15:46                Engagement Ceremony Didi                                             
-
-d-----        03-10-2026     17:02                movies                                                               
-
-d-----        27-11-2026     16:36                Netr Assignment                                                      
-
-d-----        20-05-2026     19:43                New Folder                                                           
-
-d-----        26-08-2026     20:27                OFF Campus                                                           
-
-d-----        12-11-2025     00:56                prithviraj                                                           
-
-d-----        18-11-2026     14:52                Resume                                                               
-
-d--hs-        15-10-2026     02:04                System Volume Information                                            
-
-d-----        16-09-2026     18:53                VHDL_Project
+d-----        27-11-2026     16:36                Netr Assignment
 
 ---
 
@@ -323,8 +303,6 @@ Name                                             Length LastWriteTime
 
 ----                                             ------ -------------      
 
-ANTIGRAVITY_PROMPT.md                             18449 27-11-2026 16:31:46
-
 quickshelf_mock.py                                 9216 27-11-2026 16:17:09
 
 Founding Engineer take-home — brief.docx         218679 27-11-2026 16:17:02
@@ -332,36 +310,6 @@ Founding Engineer take-home — brief.docx         218679 27-11-2026 16:17:02
 QUICKSHELF_API.md                                  1861 27-11-2026 16:17:02
 
 BACKGROUND.md                                      2057 27-11-2026 16:17:00
-
-BTP_Final_Results.mp4                         400396231 26-11-2026 21:43:16
-
-BTP_Video                                               26-11-2026 21:07:12
-
-Antigravity IDE (1).exe                       199687064 26-11-2026 16:24:19
-
-Resume ai.txt                                     13085 23-11-2026 18:10:49
-
-Resume.txt                                        13377 23-11-2026 17:32:35
-
-job-alert-bot-main.zip                           194111 23-11-2026 16:33:07
-
-Prithviraj_Dhavan_EV_Case_Study.zip             1084182 22-11-2026 16:18:25
-
-Prithviraj_Dhavan_Resume_Agoda_SE_Intern.pdf     165465 21-11-2026 23:49:20
-
-BTP_Final_Evaluation_Semester7.pptx             2006287 21-11-2026 11:17:04
-
-BTP_Research_Paper.pdf                          3443038 21-11-2026 00:14:10
-
-BTP_Video.zip                                1576080029 20-11-2026 23:04:37
-
-BTP_Final_Paper_With_Contributions.pdf          1278154 20-11-2026 22:56:21
-
-BTP_Final_Evaluation.pdf                        1273437 20-11-2026 22:54:09
-
-DTCA_Group2_Project_Report.pdf                   697469 20-11-2026 12:11:21
-
-College I'd card (1).pdf                         250444 19-11-2026 11:07:34
 
 ---
 
@@ -82935,7 +82883,7 @@ Showing lines 1-40 of 6457
 
 10: <role>
 
-11: You are a senior staff engineer pair-programming with me, Prithviraj, on a hiring take-home for **Netr**, a startup that runs AI-driven ad and visibility analytics for brands on Indian quick-commerce apps (Blinkit, Zepto, Instamart). The role is Founding Engineer. I want to be shortlisted, so quality, correct data and clear reasoning matter far more than feature count. Everything we build will be run, broken, killed and questioned by the Netr founder, who will also read my README and my AI chat logs.
+11: You are a senior staff engineer pair-programming with me, Prithviraj, on a hiring take-home for **Netr**, a startup that runs AI-driven ad and visibility analytics for brands on Indian quick-commerce apps (Blinkit, Zepto, Instamart). The role is Founding Engineer. I want to be shortlisted, so quality, correct data and clear reasoning matter far more than feature count. Everything we build must be robust, resilient to failures, and production-grade.
 
 12: 
 
